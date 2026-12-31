@@ -392,7 +392,7 @@ async function bring(text) {
     }
   } catch (e) { job = null; if (!S.likes.length) S.me = null; slip = {text, err:e.message || 'Something went wrong. Try again.'}; save(); paint(); if (allIds().length) DO.add(); }
 }
-const done = t => { const soft = job?.open; job = slip = null; save(); hold(); if (soft) quiet(); else { V.tab = 'home'; V.set = null; paint(); } toast(t); };
+const done = t => { const soft = job?.open; job = slip = null; save(); hold(); if (soft) quiet(); else { V.tab = 'home'; V.set = null; paint(); } toast(t); setTimeout(pair, 600); };
 /* Once per library, also when the first import was cut short and only finished at a later opening */
 const fillModes = () => { if (S.filled) return; for (const m of MODES) if (!S.modes[m.id].length) S.modes[m.id] = hits(m.word); S.filled = 1; };
 const bare = (name, by) => name.endsWith(' by ' + by) ? name.slice(0, -4 - by.length) : name;
@@ -909,7 +909,7 @@ const DO = {
   other: () => { if (!digging) dig('weekly', (S.weekly?.turn || 0) + 1); },
   again: () => { missed[V.set] = false; paint(); },
   clear: (v, e) => { const m = V.set, n = S.modes[m].length; if (!e.dataset.sure) { e.dataset.sure = 1; e.textContent = `Clear all ${num(n)}`; e.classList.add('red'); return; } S.modes[m] = []; save(); paint(); toast(`${NAMES[m]} is clear. The songs are still in ${NAMES.all}.`); },
-  add: () => { if (job) return toast('Still bringing songs over.'); sheet(`<header><div><h2>Add music</h2></div>${closeB}</header>${linkForm()}<p class="small">Your profile link brings every liked song. A playlist or song link brings just that.</p>`); },
+  add: () => { if (job) return toast('Still bringing songs over.'); sheet(`<header><div><h2>Add music</h2></div>${closeB}</header>${linkForm()}<p class="small">Your profile link brings every liked song. A playlist or song link brings just that. Your own Surge link works here too.</p>`); },
   more: () => { V.more = 1; const y = $('#view').scrollTop; paint(); $('#view').scrollTop = y; },
   unlist: (v, e) => { if (!e.dataset.sure) { e.dataset.sure = 1; e.textContent = 'Remove it from Surge'; e.classList.add('red'); return; } const k = V.set.slice(5); S.lists = S.lists.filter(l => l.key !== k); S.gone = [...new Set([...S.gone, k])]; tidy(); stamp(); save(); DO.back(); toast('Removed here. It is still on SoundCloud.'); },
   mylink: async () => { const u = location.origin + location.pathname + '#' + outLink(); try { await navigator.clipboard.writeText(u); $('#sheet').close(); toast('Link copied.'); } catch { prompt('Copy this link', u); } },
