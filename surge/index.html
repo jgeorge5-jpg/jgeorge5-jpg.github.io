@@ -190,10 +190,23 @@ const MODES = [
 const blank = () => ({v:1, me:null, songs:{}, likes:[], added:[], lists:[], gone:[], modes:{gym:[], focus:[], reset:[], morning:[]},
   plays:{}, daily:null, weekly:null, prefs:{shuffle:false, repeat:'all', mini:false, skipAds:false}});
 const shape = o => { const b = blank(); if (!o || o.v !== 1) return b; const s = {...b, ...o}; s.lists = s.lists.map(l => ({at:0, ...l, ids:l.ids || []})); s.modes = {...b.modes, ...o.modes}; s.prefs = {...b.prefs, ...o.prefs}; return s; };
-let S = blank();
-try { S = shape(JSON.parse(localStorage.getItem(KEY))); } catch {}
-let saveT, sample = false;
-const flush = () => { clearTimeout(saveT); if (sample) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('This browser is not letting Surge save. Use Backup in settings.'); } };
+let S = blank(), saveT, sample = false, loaded = false, roomy = false;
+/* Phones stop localStorage at about 2.5 million letters, which is some 10,000 songs. So a bigger library lives in IndexedDB
+   (roomy) and localStorage only holds a marker that says so. Nothing is saved before the old state has been read (loaded). */
+const ROOM = 1.5e6;
+const big = fn => new Promise((ok, no) => { const r = indexedDB.open('surge-songs', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onerror = () => no(r.error);
+  r.onsuccess = () => { const d = r.result, t = d.transaction('kv', 'readwrite'), q = fn(t.objectStore('kv')); t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; }; });
+const stored = (async () => {
+  let o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (o?.big) { roomy = true; try { o = JSON.parse(await Promise.race([big(k => k.get('state')), new Promise((ok, no) => setTimeout(no, 8000))])); } catch { o = null; } }
+  S = shape(o); loaded = true;
+})();
+const flush = () => {
+  clearTimeout(saveT); if (sample || !loaded) return;
+  const j = JSON.stringify(S), full = () => toast('This browser is not letting Surge save. Use Backup in settings.');
+  if (j.length < ROOM) try { localStorage.setItem(KEY, j); if (roomy) { roomy = false; return big(k => k.clear()).catch(() => {}); } return; } catch {}
+  roomy = true; return big(k => k.put(j, 'state')).then(() => localStorage.setItem(KEY, '{"v":1,"big":1}')).catch(full);
+};
 const save = () => { clearTimeout(saveT); saveT = setTimeout(flush, 400); };
 addEventListener('pagehide', flush);
 
@@ -441,7 +454,7 @@ async function keepOwn(id, text) {      // a copy of SoundCloud's own list, save
 
 /* ------------------------------------------------------------- playing */
 let Q = {ids:[], at:0, from:'', kind:'sc', key:''};   // what plays next
-let act = null, now = null, playing = false, waiting = false, want = null, nudgeT, cut = null, counted = null;
+let act = null, now = null, playing = false, waiting = false, want = null, nudgeT, cut = null, counted = null, over = 0;   // over: when a list ended with repeat off
 const setDeck = d => { act = d; for (const e of document.querySelectorAll('.d')) e.classList.toggle('up', e === (d ? d.el || $('#dFile') : $('#dNone'))); };
 const nudge = t => { $('#nudge').hidden = !t; if (t) $('#nudge span').textContent = t; $('#dock').classList.toggle('mini', S.prefs.mini && !t); };
 
@@ -457,7 +470,7 @@ function playSet(ids, first, from, opt = {}) {
   save(); start(ids[at]);
 }
 async function start(id) {
-  cut = null; counted = null;
+  cut = null; counted = null; over = 0;
   if (Q.kind === 'file') { want = null; hushAll(); return playFile(id); }
   $('#aud').pause();
   if (sample) { now = id; mark(); return toast("Made-up song. Your own play once Surge is at its own address."); }
@@ -492,7 +505,7 @@ function step(n, auto) {
   if (!Q.ids.length) return;
   if (auto && S.prefs.repeat === 'one') return start(now);
   let at = Q.at + n;
-  if (at >= Q.ids.length) { if (auto && S.prefs.repeat === 'off') return; if (S.prefs.shuffle) Q.ids = mix(Q.base); at = 0; }
+  if (at >= Q.ids.length) { if (auto && S.prefs.repeat === 'off') { over = Date.now(); return act?.w?.pause(); } if (S.prefs.shuffle) Q.ids = mix(Q.base); at = 0; }
   if (at < 0) at = Q.ids.length - 1;
   /* On an iPhone a song still loading would ask for another tap, so one that is ready goes first */
   if (iphone && Q.key && side.key === Q.key && !side.has(Q.ids[at])) { const k = Q.ids.findIndex((x, i) => i > at && side.has(x)); if (k > 0) [Q.ids[at], Q.ids[k]] = [Q.ids[k], Q.ids[at]]; }
@@ -504,6 +517,7 @@ function onPlay(d) {
     if (!s?.id) return;
     const id = String(s.id);
     if (want && want.id !== id && d === act && d.has(want.id) && want.tries < 3) { want.tries++; d.w.skip(d.at.get(want.id)); return; }
+    if (over && d === act && id !== now && Date.now() - over < 4000) return d.w.pause();   // SoundCloud moving on by itself after the last song
     if (d !== act) { hushAll(d); setDeck(d); }
     want = null; waiting = false; playing = true; cut = null; nudge('');
     if (!S.songs[id]) { const p = pack(s); if (p) S.songs[id] = p; }
@@ -513,19 +527,22 @@ function onPlay(d) {
   });
 }
 function onPause(d) { if (d === act && !want) { playing = false; ctl(); live(); } }
+/* SoundCloud sends one more position after it has paused, so a position alone does not mean music. This asks the player. */
+const truth = d => d.w.isPaused(p => { if (d === act && !want && playing === p) { playing = !p; ctl(); live(); } });
 function onProgress(d, e) {
   if (d !== act || want || !now) return;
   const s = S.songs[now]; if (!s) return;
-  if (!playing) { playing = true; ctl(); live(); }
+  if (!playing) truth(d);
   if (counted !== now && e.currentPosition > Math.min(20000, s.d * 500)) { counted = now; const p = S.plays[now] || {n:0}; S.plays[now] = {n:p.n + 1, at:Date.now()}; save(); }
   if (cut !== now && s.d * 1000 - e.currentPosition < 500 && !byItself(d)) { cut = now; step(1, true); }
 }
-function onFinish(d) { if (d !== act || want) return; if (cut !== now && !byItself(d)) { cut = now; step(1, true); } }
+function onFinish(d) { if (d !== act || want) return; if (cut !== now && !byItself(d)) { cut = now; step(1, true); } setTimeout(() => d === act && truth(d), 900); }
 function onError(d) { if (d !== act || !want) return; const s = S.songs[want.id]; want = null; waiting = false; ctl(); toast(`${s ? s.t : 'That song'} is not allowed outside SoundCloud. Skipping it.`); setTimeout(() => Q.ids.length > 1 && step(1, true), 1200); }
 function toggle() {
   if (Q.kind === 'file' && act?.file) { const a = $('#aud'); return a.paused ? a.play() : a.pause(); }
   if (!now) { const ids = allIds(); return ids.length ? playSet(ids, null, 'all', {shuffle:true}) : go({tab:'home', set:null}); }
   if (!act?.w) return start(now);
+  if (over) { Q.at = 0; return start(Q.ids[0]); }
   if (iphone && !act.heard) return nudge(TIP);
   act.w.toggle();
   if (!playing) { clearTimeout(nudgeT); nudgeT = setTimeout(() => { if (!playing) nudge(TIP); }, 2500); }
@@ -746,7 +763,7 @@ const DO = {
   recheck: async () => { $('#sheet').close(); if (sc !== 'on') return toast('SoundCloud could not be reached.'); toast('Checking your likes…'); const n = S.likes.length, url = likesUrl(); if (playing && act === main) { const got = await peek(url, 9999) || []; for (const [i, p] of got) S.songs[i] = p; if (got.length >= n * .9) S.likes = got.map(x => x[0]); S.me.at = Date.now(); save(); } else { await main.open(url); await readLikes(); } paint(); toast(S.likes.length > n ? `${many(S.likes.length - n, 'new song')}.` : 'No new likes.'); for (const k in failed) delete failed[k]; readLists(); },
   ads: () => { S.prefs.skipAds = !S.prefs.skipAds; save(); settings(); },
   backup, restore: () => $('#pickBackup').click(), pick: () => $('#pick').click(),
-  wipe: (v, e) => { if (!e.dataset.sure) { e.dataset.sure = 1; e.textContent = 'Clear it all'; e.classList.add('red'); return; } S = blank(); flush(); try { history.replaceState(null, '', location.pathname); } catch {} location.reload(); },
+  wipe: (v, e) => { if (!e.dataset.sure) { e.dataset.sure = 1; e.textContent = 'Clear it all'; e.classList.add('red'); return; } S = blank(); const go = () => { try { history.replaceState(null, '', location.pathname); } catch {} location.reload(); }; Promise.race([flush(), nap(1500)]).then(go, go); },
   fplay: () => playSet(F.list.map(x => x.id), null, 'files', {kind:'file', shuffle:true}),
   file: (v, e) => { const id = e.closest('li').dataset.id; if (id === now && act?.file) return toggle(); playSet(F.list.map(x => x.id), id, 'files', {kind:'file'}); },
   unfile: async (v, e) => { if (!e.dataset.sure) { e.dataset.sure = 1; e.style.color = 'var(--red)'; return toast('Tap the x again to remove it from Surge.'); } const id = e.closest('li').dataset.id; if (id === now) $('#aud').pause(); F.list = F.list.filter(x => x.id !== id); try { await tx(['meta', 'blob'], 'readwrite', t => { t.objectStore('meta').delete(id); t.objectStore('blob').delete(id); }); } catch {} paint(); }
@@ -784,6 +801,7 @@ const booted = loadApi().then(async ok => {
   return ok;
 });
 const open = async kept => {
+  await stored;
   if (kept?.V) V = {...V, ...kept.V};
   if (!wanted || S.me) paint();
   loadFiles();
