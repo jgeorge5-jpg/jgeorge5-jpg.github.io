@@ -297,15 +297,17 @@ class Deck {
 const main = new Deck('#dMain'), side = new Deck('#dSide'), solo = new Deck('#dSolo'), DECKS = [main, side, solo];
 
 /* Looks at one public list through a hidden copy of the same player. SoundCloud sends lists in batches with pauses of a
-   second or two, so calm is how many equal readings in a row (450 ms apart) count as the end. null: it would not open. */
+   second or two, so calm is how many equal readings in a row (450 ms apart) count as the end. A playlist gives every song's
+   number at once and the details later; while details are missing it gets at least 10 seconds of quiet before this gives up.
+   order: every number in the list, also those whose details never came. null: it would not open. */
 async function peek(url, max = 60, calm = 10) {
   const f = document.createElement('iframe'); f.src = frameSrc(url); f.width = 320; f.height = 166; f.tabIndex = -1; $('#lab').append(f);
   const w = SC.Widget(f), E = SC.Widget.Events;
   try {
     await new Promise((ok, no) => { w.bind(E.READY, ok); w.bind(E.ERROR, no); setTimeout(no, 14000); });
-    let last = -1, still = 0, out = [];
-    while (still < (out.length ? calm : Math.max(calm, 7)) && out.length < max) { const l = await sounds(w); out = l.filter(x => x?.title); if (out.length === last && last === l.length) still++; else { still = out.length === last ? still + .3 : 0; last = out.length; } await nap(450); }
-    return out.map(x => [String(x.id), pack(x)]).filter(x => x[1]);
+    let last = -1, still = 0, out = [], order = [];
+    while (still < (out.length ? calm : Math.max(calm, 7)) && out.length < max) { const l = await sounds(w); out = l.filter(x => x?.title); if (l.length >= order.length) order = l.map(x => x?.id && String(x.id)).filter(Boolean); if (out.length === last && last === l.length) still++; else { still = out.length === last ? still + Math.min(.3, calm / 22) : 0; last = out.length; } await nap(450); }
+    return Object.assign(out.map(x => [String(x.id), pack(x)]).filter(x => x[1]), {order});
   } catch { return null; } finally { f.remove(); }
 }
 
@@ -348,7 +350,7 @@ async function bring(text) {
       for (const [id, p] of got) S.songs[id] = p;
       const ids = got.map(x => x[0]);
       if (r.kind === 'tracks') { S.added = [...new Set([...ids, ...S.added])]; done(`Added ${got[0][1].t}.`); }
-      else { S.gone = S.gone.filter(k => k !== r.api); S.lists = [{key:r.api, name:bare(r.name, r.by), by:r.by, ids, at:Date.now()}, ...S.lists.filter(l => l.key !== r.api)]; done(`${many(ids.length, 'song')} came over.`); stamp(); }
+      else { S.gone = S.gone.filter(k => k !== r.api); S.lists = [take({key:r.api, name:bare(r.name, r.by), by:r.by, ids:[], at:0}, got), ...S.lists.filter(l => l.key !== r.api)]; done(`${many(ids.length, 'song')} came over.`); stamp(); readLists(); }
     }
   } catch (e) { job = null; if (!S.likes.length) S.me = null; slip = {text, err:e.message || 'Something went wrong. Try again.'}; save(); paint(); if (allIds().length) DO.add(); }
 }
@@ -377,16 +379,19 @@ async function addLists(parts) {
   S.lists.push(...todo.filter(l => !l.dead).map(l => ({...l, name:l.name || 'Untitled playlist'})));
   coming = null; due = []; stamp(); save(); quiet();
 }
+/* Puts what was read into a playlist. gap: how many of its songs are still missing, so it gets read again, up to four times */
+const take = (l, got) => { for (const [i, p] of got) S.songs[i] = p; if (got.length) { l.ids = got.order.filter(i => S.songs[i]); l.gap = got.order.length - l.ids.length; } l.tries = l.gap ? (l.tries || 0) + 1 : 0; l.at = Date.now(); return l; };
 async function readList(l) {
   if (busy.has(l.key)) return; busy.add(l.key); plTick(l);
   const got = await peek(l.key, 9999, 3), was = l.ids.join(); busy.delete(l.key);
-  if (got) { strikes = 0; if (got.length || !l.ids.length) { for (const [i, p] of got) S.songs[i] = p; l.ids = got.map(x => x[0]); } l.at = Date.now(); failed[l.key] = 0; save(); } else { strikes++; failed[l.key] = (failed[l.key] || 0) + 1; }
+  if (got) { strikes = failed[l.key] = 0; take(l, got); save(); } else { strikes++; failed[l.key] = (failed[l.key] || 0) + 1; }
   plTick(l, l.ids.join() !== was);
 }
-/* Reads the playlists that have no songs yet, a few at a time, while everything else keeps working */
+/* Reads the playlists that have no songs yet, a few at a time, while everything else keeps working. Then the ones with a gap. */
 async function readLists() {
   if (sc !== 'on' || readers) return; strikes = 0;
-  const go = async () => { readers++; for (let l; strikes < 4 && (l = S.lists.find(x => !x.at && !busy.has(x.key) && !(failed[x.key] > 1)));) await readList(l); readers--; };
+  const next = () => { const free = S.lists.filter(x => !busy.has(x.key) && !(failed[x.key] > 1)); return free.find(x => !x.at) || free.find(x => x.gap && x.tries < 4); };
+  const go = async () => { readers++; for (let l; strikes < 4 && (l = next());) await readList(l); readers--; };
   await Promise.all(Array.from({length:slow ? 2 : 4}, go)); if (S.lists.length) { save(); quiet(); }
 }
 const plLeft = () => S.lists.filter(l => !l.as && !l.at).length;
