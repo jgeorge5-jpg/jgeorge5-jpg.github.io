@@ -867,7 +867,7 @@ function spSheet(id) {
   const s = P.songs[id], t = whole(id), x = S.songs[t], to = `<a class="b${t ? '' : ' red'}" href="https://open.spotify.com/track/${esc(id)}" target="_blank" rel="noopener">Open in Spotify</a>`;
   sheet(`<header><div><h2 style="overflow-wrap:anywhere">${esc(s.t)}</h2><p class="small">${esc(s.a)}</p></div>${closeB}</header>` + (t
     ? `<p>Plays here as "${esc(x.t)}", uploaded by ${esc(x.a)} on SoundCloud.</p><div class="acts"><button class="b" data-a="after" data-v="${t}">Play next</button>${to}<button class="b" data-a="untwin" data-v="${esc(id)}">Wrong song</button></div>`
-    : `<p>${T.get(id) ? 'SoundCloud only plays 30 seconds of this one without Go+.' : 'This one is not in your SoundCloud library yet.'} It opens in the Spotify app.</p><div class="acts">${to}<a class="b" href="https://soundcloud.com/search/sounds?q=${encodeURIComponent(s.t.replace(/\s*[([].*$/, '') + ' ' + s.a.split(', ')[0])}" target="_blank" rel="noopener">Look on SoundCloud</a></div>
+    : `<p>${T.get(id) ? 'SoundCloud only plays 30 seconds of this one without Go+.' : 'This one is not in your SoundCloud library yet.'} It opens in the Spotify app.</p><div class="acts">${to}<a class="b" href="https://soundcloud.com/search/sounds?q=${encodeURIComponent(s.t.replace(/(\S)\s*[([].*$/, '$1') + ' ' + s.a.split(', ')[0])}" target="_blank" rel="noopener">Look on SoundCloud</a></div>
       <form data-f="twin" data-id="${esc(id)}"><label for="tw">Found it on SoundCloud? Paste its link and it plays here</label><input type="text" id="tw" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://on.soundcloud.com/..."><div class="acts"><button class="b">Use this song</button></div></form>`));
 }
 function settings() {
