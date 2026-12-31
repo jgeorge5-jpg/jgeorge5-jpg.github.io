@@ -346,7 +346,7 @@ async function bring(text) {
   slip = null; job = {n:0, last:''}; paint();
   try {
     if (sc === 'wait') await booted;
-    if (sc !== 'on') throw Error(preview ? "SoundCloud's player is blocked inside Claude. This works once Surge is at its own address." : 'SoundCloud could not be reached. Check your connection and try again.');
+    if (sc !== 'on') throw Error(preview ? "SoundCloud's player is blocked inside Claude. This works at jgeorge5-jpg.github.io/surge." : 'SoundCloud could not be reached. Check your connection and try again.');
     const r = await resolve(text);
     if (r.kind === 'users') {
       const fresh = !S.me; if (S.me && S.me.id !== r.id) { S.likes = []; }
@@ -473,7 +473,7 @@ async function start(id) {
   cut = null; counted = null; over = 0;
   if (Q.kind === 'file') { want = null; hushAll(); return playFile(id); }
   $('#aud').pause();
-  if (sample) { now = id; mark(); return toast("Made-up song. Your own play once Surge is at its own address."); }
+  if (sample) { now = id; mark(); return toast("Made-up song. Your own play at jgeorge5-jpg.github.io/surge."); }
   if (sc === 'off') { sc = 'wait'; toast('Trying SoundCloud again…'); if (await loadApi()) { sc = 'on'; if (S.me) main.open(likesUrl()).then(ok => ok && readLikes()); } else { sc = 'off'; return toast('SoundCloud could not be reached. Songs in Files still play.'); } }
   if (sc === 'wait') return toast('Still opening SoundCloud. Try again in a second.');
   now = id; waiting = true; want = {id, tries:0}; mark();
@@ -636,7 +636,7 @@ function home() {
   const n = allIds().length; if (!n || job) return first();
   const m = id => { const k = idsOf(id).length; return k ? many(k, 'song') : 'Tap to fill'; };
   const d = S.daily?.key === dayKey() ? many(idsOf('daily').length, 'song') : 'New uploads', w = S.weekly?.key === weekKey() ? many(idsOf('weekly').length, 'song') : 'Songs to find';
-  return `${sample ? `<p class="note"><b>Preview with made-up songs.</b> Claude blocks SoundCloud's player, so real songs play once Surge is at its own address. Files you add play here now.</p>` : ''}<div class="page">${panel('all', 'big', many(n, 'song') + (S.me ? ` from ${S.me.name}` : ''))}<div class="row a">${panel('daily', 'L', d)}${panel('weekly', 'R', w)}</div><div class="row z">${panel('gym', 'L2', m('gym'))}${panel('focus', 'R2', m('focus'))}</div><div class="row a">${panel('reset', 'L', m('reset'))}${panel('morning', 'R', m('morning'))}</div></div>${playlists()}`;
+  return `${sample ? `<p class="note"><b>Preview with made-up songs.</b> Claude blocks SoundCloud's player. Real songs play at <a href="https://jgeorge5-jpg.github.io/surge/" target="_blank" rel="noopener">Surge's own address</a>. Files you add play here too.</p>` : ''}<div class="page">${panel('all', 'big', many(n, 'song') + (S.me ? ` from ${S.me.name}` : ''))}<div class="row a">${panel('daily', 'L', d)}${panel('weekly', 'R', w)}</div><div class="row z">${panel('gym', 'L2', m('gym'))}${panel('focus', 'R2', m('focus'))}</div><div class="row a">${panel('reset', 'L', m('reset'))}${panel('morning', 'R', m('morning'))}</div></div>${playlists()}`;
 }
 const plRow = l => `<li><button class="s" data-a="open" data-v="list:${esc(l.key)}"><span class="th">${thumb({t:l.name, g:S.songs[l.ids[0]]?.g})}</span><span class="tx"><b>${esc(l.name)}</b><span data-l="${esc(l.key)}">${esc(plSub(l))}</span></span></button></li>`;
 function playlists() {                  // the ones he plays rise to the top
@@ -696,7 +696,7 @@ function paint() {
   $('#view').innerHTML = V.tab === 'files' ? files() : V.tab === 'songs' ? songs() : sub ? setPage(V.set) : home();
   if (keep && $('#' + keep[0])) { const e = $('#' + keep[0]); e.value = keep[1]; e.focus({preventScroll:true}); try { e.setSelectionRange(keep[2], keep[2]); } catch {} }
   $('#tabs').innerHTML = [['home', 'Home'], ['songs', 'Songs'], ['files', 'Files']].map(([k, t]) => `<button data-a="tab" data-v="${k}"${V.tab === k ? ' aria-current="page"' : ''}>${ic(k)}${t}</button>`).join('');
-  $('#dNone').innerHTML = `<svg viewBox="120 14 216 216" aria-hidden="true">${drawn.all ??= DRAW.all()}</svg><p style="line-height:1.35">${sample ? "SoundCloud's player sits here once Surge is at its own address." : sc === 'off' ? "SoundCloud can't be reached right now. Your own files still play." : S.me ? 'Opening your songs in SoundCloud\'s player.' : 'Pick a song and it plays here.'}</p>`;
+  $('#dNone').innerHTML = `<svg viewBox="120 14 216 216" aria-hidden="true">${drawn.all ??= DRAW.all()}</svg><p style="line-height:1.35">${sample ? "SoundCloud's player sits here at Surge's own address." : sc === 'off' ? "SoundCloud can't be reached right now. Your own files still play." : S.me ? 'Opening your songs in SoundCloud\'s player.' : 'Pick a song and it plays here.'}</p>`;
   fillLabel(); ctl(); watch();
   if (was && document.activeElement === document.body) $(was)?.focus({preventScroll:true});
 }
@@ -802,6 +802,7 @@ const booted = loadApi().then(async ok => {
 });
 const open = async kept => {
   await stored;
+  const l = inLink(); if (S.me && !l.u && !l.p.length) stamp();   // so a Home Screen icon made from here brings the songs along
   if (kept?.V) V = {...V, ...kept.V};
   if (!wanted || S.me) paint();
   loadFiles();
