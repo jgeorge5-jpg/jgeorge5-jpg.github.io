@@ -748,7 +748,7 @@ const DO = {
 };
 addEventListener('click', e => { if (e.target === $('#sheet')) return $('#sheet').close(); const b = e.target.closest('[data-a]'); if (b && !b.disabled) DO[b.dataset.a]?.(b.dataset.v, b); });
 addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f, v = e.target.querySelector('input').value.trim();
-  if (f === 'bring') { if (!v) return toast('Paste a link first.'); $('#sheet').close(); V.tab = 'home'; V.set = null; bring(v); }
+  if (f === 'bring') { if (!v) return toast('Paste a link first.'); $('#sheet').close(); V.tab = 'home'; V.set = null; const mine = v.match(/#((?:u|p)=\S+)/); if (mine) { try { history.replaceState(history.state, '', '#' + mine[1]); } catch {} S.gone = []; return follow(); } bring(v); }
   if (f === 'own' && v) keepOwn(V.set, v);
   if (f === 'fill') { const m = S.modes[V.set], add = hits(v).filter(i => !m.includes(i)); S.modes[V.set] = [...m, ...add]; V.word = v; save(); paint(); toast(`${many(add.length, 'song')} added to ${NAMES[V.set]}.`); } });
 let qT; addEventListener('input', e => { if (e.target.id === 'q') { V.q = e.target.value; clearTimeout(qT); qT = setTimeout(() => { $('#res').innerHTML = results(); watch(); }, 120); } if (e.target.id === 'word') { V.word = e.target.value; fillLabel(); } });
