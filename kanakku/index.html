@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kanakku</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<meta name="description" content="Take a picture of a receipt. It reads the store, the day and the total, and keeps the count.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kanakku">
+<meta name="theme-color" content="#C2185B">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="f/baloo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="f/atk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="app"><div class="boot" role="status"><b lang="ml">കണക്ക്</b></div></main>
+<nav id="tabs" aria-label="Main" hidden></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="lib" accept="image/*" multiple hidden>
+<noscript>Kanakku needs JavaScript turned on.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* Made-up numbers for the preview, always marked as made up in the app. */
+import { day, add, sunday } from './store.js';
+export function fillDemo(S) {
+  const t = day(), w = sunday(t), L = []; let n = 0; const put = (d, store, amt, g, s = '', o = {}) => d <= t && L.push({ id: 'demo' + n++, at: d, store, amt: Math.round(amt * 100), g, s, t: n, ...o });
+  for (let k = 7; k >= 0; k--) { const a = add(w, -7 * k), j = (k * 37) % 11; put(add(a, 1), 'Harris Teeter', 74.18 + j * 3.1, 'food', '', { saved: 900 + j * 60 }); if (k % 2) put(add(a, 3), 'Costco', 88.4 + j * 2, 'food', '', { saved: 700 }); else put(add(a, 4), 'Patel Brothers', 41.22 + j, 'food'); if (k % 3 === 0) put(add(a, 5), 'TJ Maxx', 34.98 + j, 'me', 'clothes', { saved: 2600 }); if (k % 3 === 1) put(add(a, 2), 'Ulta', 22.5 + j, 'me', 'makeup'); put(add(a, 3), 'Sheetz', 36.1 + j, 'car', 'gas'); }
+  for (let k = 0; k < 3; k++) { const d = new Date(); const m = x => { const q = new Date(d.getFullYear(), d.getMonth() - k, x); return day(q); }; put(m(3), 'Duke Energy', 162.99 - k * 14, 'house', 'power'); put(m(6), 'Water company', 88.26 - k * 5, 'house', 'water'); put(m(8), 'GFL', 30.25, 'house', 'trash'); put(m(11), '', 640 + k * 210, 'dad'); put(m(14), 'Family doctor', 35, 'doctor', 'visit'); if (k === 1) { put(m(16), 'Great Clips', 28, 'me', 'hair'); put(m(18), 'Pandora', 65, 'me', 'jewelry'); } }
+  S.list = L; S.demo = 1; S.first = add(w, -49); S.food = 17500; S.me = 5000; for (let i = 0; i < 7; i++) { const d = add(t, -i); if (!L.some(e => e.at === d)) S.no[d] = 1; } delete S.no[t]; const p = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1); S.card[day(p).slice(0, 7)] = 241800;
+}
