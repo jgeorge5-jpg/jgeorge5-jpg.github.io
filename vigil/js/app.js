@@ -15,9 +15,11 @@ function merge(d, s) {
   return d;
 }
 let S = base(), saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-if (saved) { merge(S, saved); if (Array.isArray(saved.mixes)) S.mixes = saved.mixes.filter(m => m && typeof m.name === 'string' && m.data).slice(0, 30).map(m => ({ name: m.name.slice(0, 40), data: Object.assign(merge(pickMix(SCENES[0]), m.data), { view: SCENES.some(s => s.id === m.data.view) ? m.data.view : 'rooftop' }) })); if (Array.isArray(saved.tubes)) S.tubes = saved.tubes.filter(t => t && /^[\w-]{11}$/.test(t.id)).slice(0, 40).map(t => ({ id: t.id, title: String(t.title || 'YouTube video').slice(0, 90) })); }
+/* the app and the HTML page share one memory in Safari, but each keeps its own answer to "over my music, or storm only" */
+const sess = Object.assign({}, saved && saved.sess && typeof saved.sess === 'object' ? saved.sess : {});
+if (saved) { merge(S, saved); S.session = OPTS.session.includes(sess[MODE]) ? sess[MODE] : base().session; if (Array.isArray(saved.mixes)) S.mixes = saved.mixes.filter(m => m && typeof m.name === 'string' && m.data).slice(0, 30).map(m => ({ name: m.name.slice(0, 40), data: Object.assign(merge(pickMix(SCENES[0]), m.data), { view: SCENES.some(s => s.id === m.data.view) ? m.data.view : 'rooftop' }) })); if (Array.isArray(saved.tubes)) S.tubes = saved.tubes.filter(t => t && /^[\w-]{11}$/.test(t.id)).slice(0, 40).map(t => ({ id: t.id, title: String(t.title || 'YouTube video').slice(0, 90) })); }
 { const m = new URLSearchParams(location.search).get('m'); if (m) { try { merge(S, JSON.parse(decodeURIComponent(escape(atob(m.replace(/-/g, '+').replace(/_/g, '/')))))); } catch (e) {} S.session = MODE === 'app' ? S.session : 'mix'; S.flash.camera = false; if (!ALONE) try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
-const save = () => { clearTimeout(save.t); save.t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 250); };
+const save = () => { clearTimeout(save.t); save.t = setTimeout(() => { sess[MODE] = S.session; try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, { sess }))); } catch (e) {} }, 250); };
 const pack = () => { const o = {}; for (const k of [...MIX, 'scene', 'score', 'flash', 'out', 'master', 'timer', 'told']) o[k] = S[k]; return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 
 const sky = new Sky($('sky'), $('wings')), storm = new Storm(), torch = new Torch(); let running = false, starting = false, out = false, endAt = 0, lock = null, fading = false;

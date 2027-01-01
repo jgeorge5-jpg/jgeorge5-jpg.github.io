@@ -1,0 +1,9 @@
+# the app page and the HTML page in one browser: each keeps its own "over my music" setting
+import sys; sys.path.insert(0,'/home/claude/test'); from srv import *; from playwright.sync_api import sync_playwright
+U=serve(8817); ok=lambda n,v,x='':print('ok  ' if v else 'FAIL',n,x if not v else '')
+with sync_playwright() as p:
+    b=p.chromium.launch(args=ARGS); c=b.new_context(viewport={'width':440,'height':956},has_touch=True,is_mobile=True); g=c.new_page(); E=[]; g.on('pageerror',lambda e:E.append(str(e))); S=lambda:g.evaluate("__vigil.S().session"); T=lambda:g.evaluate("navigator.audioSession?navigator.audioSession.type:'n/a'")
+    g.goto(U+'app/'); g.wait_for_timeout(600); g.tap('#go'); g.tap('#ask >> text="Start the storm"'); g.wait_for_timeout(1500); ok('app page: storm only',S()=='solo'); g.tap('#next'); g.wait_for_timeout(600)
+    g.goto(U); g.wait_for_timeout(700); ok('HTML page opened straight after: over my music',S()=='mix',S()); ok('same place',g.inner_text('#sname')=='The cave'); g.tap('#go'); g.wait_for_timeout(1500); g.tap('#next'); g.wait_for_timeout(500)
+    g.goto(U+'app/'); g.wait_for_timeout(600); ok('app page again: still storm only',S()=='solo',S()); g.tap('#bmix'); g.wait_for_timeout(500); g.evaluate("[...document.querySelectorAll('#tabs button')].find(b=>b.textContent=='Sound').click()"); g.wait_for_timeout(200); g.tap('#body >> text="Play over my music"'); g.wait_for_timeout(500); g.reload(); g.wait_for_timeout(600); ok('a choice made in the app is kept',S()=='mix',S())
+    g.goto(U); g.wait_for_timeout(600); ok('HTML page unaffected',S()=='mix'); g.evaluate("localStorage.setItem('vigil.1',JSON.stringify({told:true,session:'solo',scene:'manor'}))"); g.reload(); g.wait_for_timeout(600); ok('settings saved before this fix: HTML still plays over music',S()=='mix' and g.inner_text('#sname')=='Manor window',S()); print('errors',E); b.close()
