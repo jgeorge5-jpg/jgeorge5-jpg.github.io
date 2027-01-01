@@ -72,7 +72,7 @@
     let first = 1e9;
     for (const c of b.ch) for (const p of c.p) { const d = Math.hypot(p[0], p[1], p[2]); if (d < first) first = d; }
     const pre = b.o.cloud ? .05 : .32, t0 = Math.max(0, first / C - pre);
-    const L = new Float32Array(N), R = new Float32Array(N);
+    const L = q.use ? new Float32Array(q.use[0], 0, N).fill(0) : new Float32Array(N), R = q.use ? new Float32Array(q.use[1], 0, N).fill(0) : new Float32Array(N);
     const add = (t, amp, ki, pan) => {
       const k = K[ki < 0 ? 0 : ki > 13 ? 13 : ki | 0], i0 = ((t - t0) * sr) | 0; if (i0 < 0 || i0 + k.length + 40 >= N) return;
       const th = (Math.max(-1, Math.min(1, pan)) + 1) * .7853982, gl = Math.cos(th) * amp, gr = Math.sin(th) * amp, itd = (pan * .00062 * sr) | 0;

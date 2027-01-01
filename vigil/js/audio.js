@@ -1,6 +1,6 @@
 /* The sound of the storm. Everything goes through Web Audio, never an <audio> tag: on an iPhone that is what lets it play over music from another app. */
 class Storm {
-  constructor() { this.ctx = null; this.on = false; this.cache = new Map(); this.loops = {}; this.jobs = new Map(); this.jid = 0; this.hooks = {}; this.last = ''; this.fails = 0; }
+  constructor() { this.ctx = null; this.on = false; this.cache = new Map(); this.loops = {}; this.jobs = new Map(); this.jid = 0; this.hooks = {}; this.last = ''; this.fails = 0; this.slabs = []; this.rolling = 0; }
   say(k, v) { this.hooks[k] && this.hooks[k](v); }
 
   /* solo: plays even on silent and takes over from other apps. mix: plays over them, and the phone's silent mode mutes it */
@@ -59,6 +59,10 @@ class Storm {
     return this.cache.get(name);
   }
   drop(name) { this.cache.delete(name); }
+  /* the worked-out thunder is written into a few buffers that are used again and again. Ten at once is already a wall of sound; past that a strike uses the recordings alone. */
+  slab() { let s = this.slabs.find(s => !s.busy); if (!s) { if (this.slabs.length >= 10) return null; this.slabs.push(s = { b: this.ctx.createBuffer(2, Math.ceil(this.ctx.sampleRate * 17), this.ctx.sampleRate) }); } s.busy = true; return s; }
+  /* the arrays go back to the worker for the next strike */
+  giveBack(x) { if (this.w && x && x.id) try { this.w.postMessage({ back: [x.l.buffer, x.r.buffer] }, [x.l.buffer, x.r.buffer]); } catch (e) {} }
 
   /* a loop that never repeats: overlapping pieces from random places in the recording */
   loop(name, bus) {
@@ -131,10 +135,12 @@ class Storm {
   /* One strike. The flash goes out now; the sound follows after the time it would take to cross the distance. */
   strike(o, snd) {
     const c = this.ctx, t0 = c ? c.currentTime : 0, b = Bolt.makeBolt(o), T = this.S.thunder; this.say('flash', b); if (!c || !this.on) return b;
+    if (this.rolling >= 14) { snd && snd.p.then(x => this.giveBack(x)); return b; } this.rolling++; setTimeout(() => this.rolling--, 9000);
     snd = snd || this.make(o); const v = snd.v, near = Math.max(0, 1 - o.dist / 1400), far = Math.min(1, o.dist / 7000), loud = Math.pow(1 - .78 * far, 1.15), k = T.delay === 'none' ? 0 : T.delay === 'short' ? .35 : 1;
     snd.p.then(x => {
-      if (!x || !this.on) return; const ab = c.createBuffer(2, x.l.length, c.sampleRate); ab.copyToChannel(x.l, 0); ab.copyToChannel(x.r, 1);
-      const at = Math.max(c.currentTime + .02, t0 + x.delay * k), crack = at + (x.first - x.delay), pw = .55 + .6 * T.power, s = c.createBufferSource(), g = this.G(loud * pw * ({ roll: .8, titan: .7 }[v] || .95), this.bus.thunder); s.buffer = ab; if (v === 'titan') s.playbackRate.value = .74; if (near > .3 && v !== 'titan') { const edge = this.bq('highshelf', 2300, .7, 6 * near); s.connect(edge); edge.connect(g); } else s.connect(g); s.start(at); s.onended = () => g.disconnect();
+      if (!x) return; if (!this.on) return this.giveBack(x); const ab = this.slab(), len = x.l.length / c.sampleRate; if (ab) { ab.b.copyToChannel(x.l, 0); ab.b.copyToChannel(x.r, 1); } this.giveBack(x);
+      const at = Math.max(c.currentTime + .02, t0 + x.delay * k), crack = at + (x.first - x.delay), pw = .55 + .6 * T.power;
+      if (ab) { const s = c.createBufferSource(), g = this.G(loud * pw * ({ roll: .8, titan: .7 }[v] || .95), this.bus.thunder); s.buffer = ab.b; if (v === 'titan') s.playbackRate.value = .74; if (near > .3 && v !== 'titan') { const edge = this.bq('highshelf', 2300, .7, 6 * near); s.connect(edge); edge.connect(g); } else s.connect(g); s.start(at, 0, len); s.onended = () => { g.disconnect(); ab.busy = false; }; }
       const pick = l => { const a = this.have(l); return 'thunder-' + a[Math.random() * a.length | 0]; }, air = Math.min(18000, 900 + 17000 * Math.exp(-o.dist / 1100)), pan = Math.max(-.7, Math.min(.7, Math.sin(o.az) * .8)), B = this.bus.thunder, R = (a, z) => a + (z - a) * Math.random();
       if (v === 'ripper') { this.shot(pick(['h2', 'h3', 'h1']), B, { at: crack - .03, g: .95 * loud * pw, rate: R(.98, 1.16), lp: air, pan }); this.shot(pick(['g6', 'g3', 'g4']), B, { at: crack + R(.25, .6), g: .55 * loud * pw, rate: R(.85, 1), lp: air * .6, pan: -pan, fade: .2 }); }
       else if (v === 'cannon') { this.shot(pick(['h3', 'h2', 'g1']), B, { at: crack - .03, g: 1.1 * loud * pw, rate: R(.72, .86), lp: air * .7, pan: pan * .4 }); this.boom(crack, loud * pw * 1.15); }
@@ -158,9 +164,9 @@ class Storm {
 
   /* ------- music: short written phrases, put in a new order every time ------- */
   score(id) { if (id === this.trk) return; this.scoreOff(); this.trk = id; if (!id) return; this.sg = this.G(0, this.bus.score); this.ramp(this.sg.gain, 1, 2.5); this.sNext = this.clock() + (id === 'pursuit' || id === 'manor' ? .5 : 3); this.sCur = 0; this.sBag = []; this.sBlock = 0; this.sBusy = false; if (id === 'vigil' || id === 'cavern') { this.sBed = id + '-bed'; this.level(this.sBed, this.sg, .9, 2); this.loops[this.sBed].g.disconnect(); this.loops[this.sBed].g.connect(this.sg); } }
-  scoreOff() { if (!this.trk) return; const g = this.sg; this.ramp(g.gain, 0, 1.6); setTimeout(() => g.disconnect(), 2600); if (this.sBed) { const L = this.loops[this.sBed]; L.v = 0; L.run = false; delete this.loops[this.sBed]; const live = [...L.live]; setTimeout(() => live.forEach(s => { try { s.stop(); } catch (e) {} }), 2600); this.sBed = null; } this.trk = null; }
+  scoreOff() { if (!this.trk) return; const g = this.sg; this.ramp(g.gain, 0, 1.6); setTimeout(() => g.disconnect(), 2600); if (this.sBed) { const L = this.loops[this.sBed]; L.v = 0; L.run = false; delete this.loops[this.sBed]; const live = [...L.live]; setTimeout(() => live.forEach(s => { try { s.stop(); } catch (e) {} }), 2600); this.sBed = null; } const id = this.trk; this.trk = null; setTimeout(() => { if (this.trk !== id) for (const n of [...this.cache.keys()]) if (n.startsWith(id + '-')) this.drop(n); }, 3000); }
   async scoreTick(t) {
-    const id = this.trk; if (!id || this.sBusy || t < this.sNext - 2.2) return; this.sBusy = true; const at = Math.max(this.sNext, t + .15), g = this.sg, play = (n, o = {}) => this.buf(n).then(b => { if (this.trk !== id) return; const s = this.ctx.createBufferSource(), v = this.G(o.g || 1, g); s.buffer = b; s.connect(v); s.start(Math.max(at + (o.dt || 0), this.ctx.currentTime + .01)); s.onended = () => v.disconnect(); setTimeout(() => this.drop(n), 30000); return b.duration; }).catch(() => 8);
+    const id = this.trk; if (!id || this.sBusy || t < this.sNext - 2.2) return; this.sBusy = true; const at = Math.max(this.sNext, t + .15), g = this.sg, play = (n, o = {}) => this.buf(n).then(b => { if (this.trk !== id) return; const s = this.ctx.createBufferSource(), v = this.G(o.g || 1, g); s.buffer = b; s.connect(v); s.start(Math.max(at + (o.dt || 0), this.ctx.currentTime + .01)); s.onended = () => v.disconnect(); return b.duration; }).catch(() => 8);
     const R = (a, z) => a + (z - a) * Math.random();
     try {
       if (id === 'vigil' || id === 'cavern') { const n = id === 'vigil' ? 9 : 8; if (!this.sBag.length) this.sBag = shuffle([...Array(n)].map((_, i) => i + 1)); const d = await play(`${id}-${this.sBag.pop()}`, { g: R(.8, 1) }); this.sNext = at + d - (id === 'vigil' ? R(3, 5.5) : -R(1, 9)); }

@@ -12,7 +12,7 @@ float w=fb(q*.75+4.);float d=fb(q*1.25+vec2(w*1.7,-w*1.1)+T*.008);float e=fb(q*3
 float l=0.;for(int i=0;i<3;i++){vec2 v=(u-F[i].xy)*vec2(as*1.25,1.);float r=length(v);float c=exp(-r*r*F[i].w)*(.5+1.1*k)+.17*exp(-r*1.6)*(1.25-k);l+=F[i].z*c*(.55+.9*e);}
 gl_FragColor=vec4(k,min(1.,l*.62),e,1.);}`;
     const S = H + `uniform sampler2D tC,tB,tM,tW,tO;uniform vec2 B;uniform float rn,wd,ph,gl,fs,lv;uniform vec3 tint;
-float streak(vec2 u,float s,float v,float sl,float dn){u.x+=u.y*sl;u*=vec2(s,s*.055);u.y+=T*v+h1(floor(u.x)*7.1)*19.;vec2 i=floor(u),f=fract(u);float r=h2(i);if(r>dn)return 0.;float x=abs(f.x-.3-.4*h2(i+7.));return smoothstep(.085,0.,x)*smoothstep(0.,.25,f.y)*smoothstep(1.,.45,f.y)*(.4+.6*h2(i+3.));}
+float streak(vec2 u,float s,float v,float sl,float dn){u.x+=u.y*sl;u*=vec2(s,s*.055);u.y+=mod(T,240.)*v+h1(floor(u.x)*7.1)*19.;vec2 i=floor(u),f=fract(u);float r=h2(i);if(r>dn)return 0.;float x=abs(f.x-.3-.4*h2(i+7.));return smoothstep(.085,0.,x)*smoothstep(0.,.25,f.y)*smoothstep(1.,.45,f.y)*(.4+.6*h2(i+3.));}
 vec3 drops(vec2 u,float as){vec2 o=vec2(0.);float m=0.;vec2 q=u*vec2(as,1.);
  for(int k=0;k<2;k++){float s=k==0?17.:31.;vec2 g=q*s+float(k)*13.7,i=floor(g),f=fract(g)-.5;float a=h2(i),b=h2(i+19.),lf=fract(T*(.02+.03*b)+a*7.);vec2 c=vec2(a-.5,b-.5)*.55;float r=(.07+.2*a*a*b)*smoothstep(0.,.12,lf)*smoothstep(1.,.75,lf);vec2 d=f-c;float l=length(d*vec2(1.,.86));if(l<r){o+=d/r*(1.-l/r)*.9;m+=smoothstep(r,r*.55,l);}}
  vec2 g=q*vec2(7.5,1.);float id=floor(g.x),x=fract(g.x)-.5,n=h1(id*3.3),sp=.045+.07*n,y=fract(q.y*.9+T*sp+n*9.);float wob=sin(q.y*21.+n*40.)*.07+sin(q.y*7.+n*9.)*.1;vec2 d=vec2(x-wob-(n-.5)*.35,(y-.12)*6.);float l=length(d*vec2(3.6,2.6));if(l<.42&&n>.35){o+=vec2(d.x*2.4,d.y)*1.1;m+=smoothstep(.42,.2,l);}
@@ -23,12 +23,12 @@ void main(){vec2 u=gl_FragCoord.xy/R;float as=R.x/R.y;vec3 dr=gl>.5?drops(u,as):
  vec3 lc=mix(vec3(.44,.54,.92),vec3(.93,.95,1.),clamp(c.g*1.1,0.,1.));s+=lc*c.g*c.g*1.5+lc*c.g*.22;
  float bo=texture2D(tB,v).r;s+=(vec3(.56,.62,1.)*bo*.95+vec3(1.)*smoothstep(.45,.95,bo)*1.4)*B.x;
  vec3 m=texture2D(tM,v).rgb,w=texture2D(tW,v).rgb;float hz2=exp(-abs(h)*5.);vec3 fog=vec3(.040,.050,.062)*(.6+.8*hz2)+lc*fl*.20*exp(-pow((v.x-F[0].x)*1.4,2.))*(.45+hz2);
- s=mix(s,mix(fog*1.05,s,.22),m.r);s=mix(s,fog*.56,m.g);s=mix(s,fog*.20+vec3(.004,.005,.007),m.b);s+=w*(1.-.55*min(1.,fl))*(.75+.25*vn(v*vec2(90.,160.)+T*.35));
+ s=mix(s,mix(fog*1.05,s,.22),m.r);s=mix(s,fog*.56,m.g);s=mix(s,fog*.20+vec3(.004,.005,.007),m.b);s+=w*(1.-.55*min(1.,fl))*(.75+.25*vn(v*vec2(90.,160.)+mod(T,240.)*.35));
  float st=0.;if(gl<.5||gl>1.5){float d=.28+.6*rn;st=streak(u,26.,1.55,.05+wd*.25,d)*.5+streak(u+3.7,46.,1.25,.045+wd*.22,d)*.34+streak(u+9.1,82.,1.,.04+wd*.2,d*.9)*.22;}else{st=streak(v,70.,1.2,.05+wd*.2,.3+.5*rn)*.14;}
  s+=vec3(.62,.70,.80)*st*(.060+.10*rn+fl*.62);
  if(gl>.5&&gl<1.5){float q=dr.y*.9;s=s*(1.-.5*dr.z*smoothstep(.1,.9,q))+(vec3(.035,.042,.052)+lc*fl*.42)*dr.z*smoothstep(-.15,-.8,q);}
  vec4 o=texture2D(tO,u);float fa=ph>.5?smoothstep(.02,.0,abs(u.x-.845+.02*sin(u.y*9.))-.045-.018*(1.-u.y))*o.b:0.;
- if(fa>0.){float n=vn(vec2(u.x*260.,u.y*11.+T*5.1))*.5+vn(vec2(u.x*120.,u.y*6.+T*3.9))*.45+vn(vec2(u.x*40.,u.y*2.5+T*2.))*.3;n*=n;s=mix(s,vec3(.055,.07,.09)*n+lc*fl*.5*n,fa*.9);}
+ if(fa>0.){float t=mod(T,240.),n=vn(vec2(u.x*260.,u.y*11.+t*5.1))*.5+vn(vec2(u.x*120.,u.y*6.+t*3.9))*.45+vn(vec2(u.x*40.,u.y*2.5+t*2.))*.3;n*=n;s=mix(s,vec3(.055,.07,.09)*n+lc*fl*.5*n,fa*.9);}
  s=mix(s,vec3(.0009,.0011,.0016)+lc*o.g*(fl*.62+.014),o.r);
  s*=mix(1.,.72,smoothstep(.35,1.05,length((u-vec2(.5,.56))*vec2(.9,1.))));s*=fs;s=s/(1.+max(vec3(0.),s-.72)*.55);s=pow(max(s,0.),vec3(.4545));s=mix(s,s*s*(3.-2.*s),.62);s*=vec3(.94,.985,1.06);s+=(h2(gl_FragCoord.xy+fract(T)*61.)-.5)*.014;gl_FragColor=vec4(s,1.);}`;
     const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(o)); return o; }, pr = f => { const p = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, V)); g.attachShader(p, sh(g.FRAGMENT_SHADER, f)); g.bindAttribLocation(p, 0, 'p'); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(p)); p.u = {}; const n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = g.getActiveUniform(p, i); p.u[a.name.replace('[0]', '')] = g.getUniformLocation(p, a.name); } return p; };
