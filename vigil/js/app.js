@@ -29,12 +29,12 @@ $('ask').addEventListener('click', e => { if (e.target === $('ask')) unask(); })
 
 /* ---- picture and flash ---- */
 const scene = () => SCENES.find(s => s.id === S.scene) || SCENES[0];
-let drawn = 0, was = 0, litWas = -1;
+let drawn = 0, was = 0, litWas = -1, calm = 0;
 function frame(n) {
   requestAnimationFrame(frame); if (document.hidden) return; const lv = sky.level(), hot = lv > .003 || was > .003 || sky.flock.length > 0; if (!hot && n - drawn < (running ? 32 : 48)) return; drawn = n; const sc = S.flash.screen;
   if (!out || (sc && (lv > .002 || was > .002))) sky.frame(n, sc ? 1 : .13);
   const w = !sc ? 0 : out ? clamp((lv - .16) * 1.5) : clamp((lv - .5) * .7, 0, .42), l = sc ? clamp(lv * 1.25) : lv * .08;
-  if (Math.abs(l - litWas) > .004) { root.style.setProperty('--lit', l.toFixed(3)); $('white').style.opacity = w.toFixed(3); if (hdr) $('hdr').style.opacity = w > .02 ? w.toFixed(3) : running && sc ? .004 : 0; if (out) body.style.setProperty('--show', sc ? clamp(lv * 3.4).toFixed(3) : 0); litWas = l; } was = lv;
+  if (Math.abs(l - litWas) > .004) { root.style.setProperty('--lit', l.toFixed(3)); $('white').style.opacity = w.toFixed(3); if (hdr) $('hdr').style.opacity = w > .02 ? w.toFixed(3) : 0; if (out) body.style.setProperty('--show', sc ? clamp(lv * 3.4).toFixed(3) : 0); litWas = l; } was = lv;
 }
 /* iPhones on iOS 26 and later can show a white brighter than white */
 let hdr = false; if (window.CSS && CSS.supports && CSS.supports('dynamic-range-limit', 'no-limit') && matchMedia('(dynamic-range: high)').matches) { const i = $('hdr'); i.onload = () => { i.hidden = false; hdr = true; }; i.src = url('icons/white-hdr.png'); }
@@ -57,7 +57,7 @@ const tell = () => { if (S.session === 'mix') note('Plays over your music. No so
 async function resume() { if (!running) return; if (!(await storm.wake())) { note('Tap to bring the sound back', true, 0); const f = () => { removeEventListener('pointerup', f, true); storm.wake().then(k => k && note('')); }; addEventListener('pointerup', f, true); } awake(true); }
 /* Another app took the sound, or you've just come back from one. Over music, the storm simply returns. On its own, it asks first, so it never cuts off a song you just started. */
 function back() {
-  if (!running || document.hidden || (storm.ctx && storm.ctx.state === 'running')) return; if (S.session === 'mix') return resume(); const pick = k => { S.session = k; storm.session(k); save(); unask(); resume().then(tell); };
+  if (!running || document.hidden || (storm.ctx && storm.ctx.state === 'running')) return; if (S.session === 'mix' || Date.now() < calm) return resume(); const pick = k => { S.session = k; storm.session(k); save(); unask(); resume().then(tell); };
   ask(el('h2', { class: 'big', text: 'The storm is paused' }), P('Did you start some music? The storm can play over it, as long as silent mode is off.'), el('button', { class: 'btn pale', type: 'button', text: 'Play both', on: { click: () => pick('mix') } }), el('button', { class: 'btn', type: 'button', text: 'Storm only', on: { click: () => pick('solo') } }));
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { torch.set(false); return; } if (running) { awake(true); clearTimeout(hush); hush = setTimeout(back, 400); if (S.flash.camera && !torch.ok) { S.flash.camera = false; tiles(); note('The camera closed while you were away. Tap Camera flash to turn it back on.', true, 9000); } } });
@@ -71,7 +71,7 @@ function tiles() { $('tcam').setAttribute('aria-pressed', S.flash.camera); $('ts
 async function camera(v, quiet) {
   if (MODE === 'claude' && v) { S.flash.camera = false; tiles(); ask(el('h2', { class: 'big', text: 'Camera flash needs the HTML page' }), el('p', { class: 'small', text: "Claude's app keeps pages away from the camera, and the flash is part of the camera." }), el('a', { class: 'btn pale', href: SITE + '?m=' + pack(), target: '_blank', rel: 'noopener', style: 'display:grid;place-items:center;text-decoration:none', text: 'Open the HTML page' })); return false; }
   if (!v) { S.flash.camera = false; torch.close(); tiles(); save(); return true; }
-  try { await torch.open(); S.flash.camera = true; tiles(); save(); if (!quiet) note(running ? 'Camera flash is on. Aim the back of the phone at a wall.' : 'Camera flash is ready. Start the storm.', false, 7000); return true; }
+  try { calm = Date.now() + 5000; await torch.open(); calm = Date.now() + 4000; if (running) storm.wake(); S.flash.camera = true; tiles(); save(); if (!quiet) note(running ? 'Camera flash is on. Aim the back of the phone at a wall.' : 'Camera flash is ready. Start the storm.', false, 7000); return true; }
   catch (e) { S.flash.camera = false; tiles(); save(); note(e.name === 'NotAllowedError' ? 'The camera is blocked, so the flash can\'t fire. Allow Camera for this site, then tap again.' : e.name === 'NotReadableError' ? 'Another app is using the camera. Close it and tap again.' : "This device's flash can't be reached from a web page.", true, 9000); return false; }
 }
 torch.onlost = () => { if (S.flash.camera) { S.flash.camera = false; tiles(); note('The camera stopped. Tap Camera flash to turn it back on.', true, 9000); } };
