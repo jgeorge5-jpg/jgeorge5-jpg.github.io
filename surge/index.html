@@ -3,39 +3,43 @@
 <head>
 <meta charset="utf-8">
 <title>Surge player</title>
-<meta name="claude:search" content="Surge is a personal music player page. You paste a SoundCloud profile or playlist link, your liked songs fill the library, and they play through SoundCloud's own player. It has one-tap modes, daily and weekly lists of new songs, search, shuffle and a shelf for your own audio files. The home screen is a black, white and red manga page of slanted panels. Also: jukebox, music library, playlist app.">
+<meta name="claude:search" content="Surge is a personal music player page. You paste a SoundCloud profile or playlist link, your liked songs fill the library, and they play through SoundCloud's own player. Songs from a Spotify library play through their SoundCloud twin or YouTube's player. It has one-tap modes for the gym, focus, a reset, the morning and sleep, daily and weekly lists of new songs, a sleep timer, search, shuffle and a shelf for your own audio files. The screen is black, with one brush character per mode that lights up in that mode's colour. Also: jukebox, music library, playlist app.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Surge">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,500;0,600;1,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=%E5%A5%BD%E5%8A%9B%E5%BF%B5%E8%B5%B7%E6%9C%9D%E7%9C%A0%E6%97%A5%E9%80%B1%E9%9F%B3%E9%8D%B5&display=swap">
 <style>
-:root{color-scheme:light dark;--paper:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--red:light-dark(#e4002b,#f5183f);--mid:light-dark(#56565c,#b0b0b8);--hair:light-dark(#d5d5da,#38383d);--wash:light-dark(#f0f0f3,#1a1a1d);--slant:26px;
---disp:"Dela Gothic One","Arial Black",Impact,sans-serif;--text:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans",system-ui,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* The room with the lights off. One colour is on at a time: blue, or the colour of the mode that is playing. */
+:root{color-scheme:dark;--void:#000;--slate:#0E1016;--rise:#181B25;--edge:#262A38;--ash:#8D93A6;--bone:#F2F0EA;--blue:#4C7DFF;--acc:var(--blue);
+--disp:"Kanit","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;--text:"Kanit","Hiragino Sans","Noto Sans",system-ui,sans-serif;--brush:"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif}
+:root[data-mode=gym]{--acc:#FF4A2B}:root[data-mode=focus]{--acc:#9CC8FF}:root[data-mode=reset]{--acc:#8B7BFF}:root[data-mode=morning]{--acc:#FFB347}:root[data-mode=sleep]{--acc:#8090D0}
 *{box-sizing:border-box;min-width:0;font-synthesis:none}[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--paper);color:var(--ink);font:500 16px/1.45 var(--text);overflow:hidden;-webkit-text-size-adjust:100%}
-h1,h2{font:900 32px/1.05 var(--disp);margin:0;text-wrap:balance}h2{font-size:21px;line-height:1.15}p{margin:0}
+body{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--void);color:var(--bone);font:400 16px/1.4 var(--text);overflow:hidden;-webkit-text-size-adjust:100%}
+h1,h2{font:italic 800 30px/1.05 var(--disp);margin:0;text-wrap:balance}h2{font-size:20px;line-height:1.15}p{margin:0}
 button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.i{width:24px;height:24px;display:block;fill:currentColor;flex:none}.i.l{fill:none;stroke:currentColor;stroke-width:2.3}
-.sq{display:grid;place-items:center;min-width:44px;height:44px;padding:0;border:0;background:none}
-.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 18px;border:3px solid var(--ink);background:var(--paper);font-weight:900;text-decoration:none}
-.b.red{background:var(--red);border-color:var(--red);color:#fff}.b[disabled]{opacity:.45;cursor:default}
-.b:active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.small{font-size:14px;color:var(--mid)}
-input[type=text],input[type=url],input[type=search]{width:100%;height:50px;padding:0 14px;border:3px solid var(--ink);border-radius:0;background:var(--paper);font-weight:700;appearance:none}
-input::placeholder{color:var(--mid);opacity:1;font-weight:500}
-.k{fill:var(--ink)}.w{fill:var(--paper)}.r{fill:var(--red)}.kl{fill:none;stroke:var(--ink);stroke-width:5}.wl{fill:none;stroke:var(--paper);stroke-width:5;stroke-linecap:round}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--bone);outline-offset:2px}
+.i{width:24px;height:24px;display:block;fill:currentColor;flex:none}.i.l{fill:none;stroke:currentColor;stroke-width:2.1}
+.sq{display:grid;place-items:center;min-width:44px;height:44px;padding:0;border:0;background:none;color:inherit}
+.b{--c1:9px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 18px;border:0;background:var(--rise);color:var(--bone);font-weight:600;text-decoration:none}
+.b:focus-visible{outline-offset:-4px}.b.red{background:var(--acc);color:#000}.b[disabled]{opacity:.4;cursor:default}.b:active{background:var(--bone);color:#000}
+.small{font-size:13.5px;color:var(--ash)}
+input[type=text],input[type=url],input[type=search]{width:100%;height:50px;padding:0 14px;border:1px solid var(--edge);border-radius:0;background:var(--slate);color:var(--bone);font-weight:500;appearance:none}
+input[type=text]:focus,input[type=url]:focus,input[type=search]:focus{outline:0;border-color:var(--acc)}
+input::placeholder{color:var(--ash);opacity:1;font-weight:400}
+input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--acc);background:none}
+.b,.p,.pp,.src,.chips button,.th,#ctl .main,#mix .zz,.tog button,#toast,#cover .art{clip-path:polygon(0 0,calc(100% - var(--c1,12px)) 0,100% var(--c1,12px),100% 100%,var(--c1,12px) 100%,0 calc(100% - var(--c1,12px)))}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -55,7 +59,7 @@ input::placeholder{color:var(--mid);opacity:1;font-weight:500}
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 8.500 7 7 7-7"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 15.500 7-7 7 7"/></symbol>
-<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.500 3.500h17v17h-17zM3.500 11h17M14 11l-3 9.500"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 4h6.500v6.500H4zM13.500 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.500 13.500H20V20h-6.500z"/></symbol>
 <symbol id="i-songs" viewBox="0 0 24 24"><path d="M3.500 6h17M3.500 12h17M3.500 18h10"/></symbol>
 <symbol id="i-files" viewBox="0 0 24 24"><path d="M9 17.500V5.500l10-2v12"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></symbol>
 <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 5H4.500v14.500H19V14M13.500 4h6.500v6.500M20 4l-9.500 9.500"/></symbol>
@@ -66,112 +70,134 @@ input::placeholder{color:var(--mid);opacity:1;font-weight:500}
 </svg>
 
 <style>
-#top{display:flex;align-items:center;gap:4px;min-height:58px;padding:calc(env(safe-area-inset-top,0px) + 6px) max(10px,env(safe-area-inset-right,0px)) 6px max(14px,env(safe-area-inset-left,0px))}
-#top b{font:900 27px/1 var(--disp);flex:1}#top .b{min-height:44px;padding:4px 12px;font-size:15px}
+#top{display:flex;align-items:center;gap:2px;min-height:56px;padding:calc(env(safe-area-inset-top,0px) + 6px) max(6px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px))}
+#top b{font:italic 800 29px/1 var(--disp);flex:1}
+.zz{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;padding:0 8px;border:0;background:none;color:var(--bone);font-weight:600;font-size:14px;white-space:nowrap}.zz.on{color:var(--acc)}
 </style>
 <header id="top"></header>
 
 <style>
-#view{overflow-y:auto;scrollbar-gutter:stable both-edges;overscroll-behavior:contain;padding:0 max(14px,env(safe-area-inset-right,0px)) 28px max(14px,env(safe-area-inset-left,0px));outline:0}
+#view{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;padding:2px max(14px,env(safe-area-inset-right,0px)) 28px max(14px,env(safe-area-inset-left,0px));outline:0}
 #view>*{max-width:1080px;margin-inline:auto}
-.note{border:3px solid var(--ink);padding:10px 12px;margin-block:0 12px;font-size:15px;line-height:1.4}
-/* the manga page */
-.page{display:grid;gap:8px}.row{display:grid}.row>.p+.p{margin-left:calc(8px - var(--slant))}
-.row.a{grid-template-columns:1fr 1.22fr}.row.z{grid-template-columns:1.2fr 1fr}
-.p{position:relative;height:clamp(132px,35vw,184px);background:var(--ink)}.p.big{height:clamp(196px,52vw,300px)}
-.p .art{position:absolute;inset:0;width:100%;height:100%;background:var(--paper);clip-path:inset(3px)}
-.L{clip-path:polygon(0 0,100% 0,calc(100% - var(--slant)) 100%,0 100%)}
-.L .art{clip-path:polygon(3px 3px,calc(100% - 3.700px) 3px,calc(100% - var(--slant) - 2.500px) calc(100% - 3px),3px calc(100% - 3px))}
-.R{clip-path:polygon(var(--slant) 0,100% 0,100% 100%,0 100%)}
-.R .art{clip-path:polygon(calc(var(--slant) + 2.500px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) calc(100% - 3px),3.700px calc(100% - 3px))}
-.L2{clip-path:polygon(0 0,calc(100% - var(--slant)) 0,100% 100%,0 100%)}
-.L2 .art{clip-path:polygon(3px 3px,calc(100% - var(--slant) - 2.500px) 3px,calc(100% - 3.700px) calc(100% - 3px),3px calc(100% - 3px))}
-.R2{clip-path:polygon(0 0,100% 0,100% 100%,var(--slant) 100%)}
-.R2 .art{clip-path:polygon(3.700px 3px,calc(100% - 3px) 3px,calc(100% - 3px) calc(100% - 3px),calc(var(--slant) + 2.500px) calc(100% - 3px))}
-.open{position:absolute;inset:0;border:0;background:none;padding:0;text-align:left;outline-offset:-9px}
-.cap{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 44px);padding:4px 9px 6px;background:var(--paper);border:3px solid var(--ink)}
-.R2 .cap{left:32px}.cap b{display:block;font:900 18px/1.15 var(--disp)}.cap span{display:block;font-size:13px;line-height:1.25;color:var(--mid)}
-.big .cap b{font-size:27px}.big .cap span{font-size:15px}.open:active .cap{background:var(--ink)}.open:active .cap *{color:var(--paper)}
-.go{position:absolute;top:10px;right:10px;width:48px;height:48px;display:grid;place-items:center;padding:0;border:3px solid var(--paper);border-radius:50%;background:var(--ink);color:var(--paper)}
-.go .i{width:20px;height:20px;margin-left:2px}.go.on .i{margin:0}.L2 .go{right:32px}.big .go{width:64px;height:64px;top:auto;bottom:12px;right:12px;background:var(--red);color:#fff}.big .go .i{width:28px;height:28px}
-.go:active{background:var(--red);color:#fff}
-.beat{transform-box:fill-box;transform-origin:center}.live .beat{animation:beat .4s ease-out infinite}@keyframes beat{0%{transform:scale(1.050)}60%,100%{transform:scale(1)}}
+.note{background:var(--slate);box-shadow:inset 3px 0 0 var(--acc);padding:10px 14px;margin-block:0 12px;font-size:15px;line-height:1.4}
+/* the switchboard: a tile plays on a tap, its corner opens the list */
+.page{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row{display:contents}
+.p{--c:var(--blue);position:relative;height:118px;background:var(--slate);overflow:hidden}
+.p.big{grid-column:1/-1;height:clamp(156px,42vw,200px)}.p.wide{grid-column:1/-1;height:84px}
+[data-p=gym]{--c:#FF4A2B}[data-p=focus]{--c:#9CC8FF}[data-p=reset]{--c:#8B7BFF}[data-p=morning]{--c:#FFB347}[data-p=sleep]{--c:#8090D0}
+.k{position:absolute;right:2px;bottom:-.2em;font:400 108px/1 var(--brush);color:var(--c);opacity:.2;pointer-events:none;transition:opacity .3s}
+.big .k{font-size:176px;right:10px;opacity:.26}.wide .k{font-size:96px;right:108px;bottom:-.24em}
+.live .k{opacity:1}
+.wall{position:absolute;inset:0 0 0 34%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;opacity:.42;transform:skewX(-9deg) translateX(22px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%)}
+.wall img{width:100%;height:100%;object-fit:cover}.big:has(.wall) .k{opacity:.5;mix-blend-mode:screen}.live:has(.wall) .k{opacity:1;mix-blend-mode:normal}
+.go{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:13px 50px 12px 14px;border:0;background:none;color:inherit;text-align:left;outline-offset:-6px}
+.go b{display:block;font:italic 800 23px/1.05 var(--disp)}.go span{display:block;margin-top:3px;font-size:13.5px;line-height:1.25;color:var(--ash)}
+.big .go b{font-size:34px}.sp .p:not(.big) .go b{font-size:20px;white-space:nowrap}.big .go span{font-size:15px;color:var(--bone)}
+.pp{--c1:7px;position:absolute;left:14px;bottom:12px;width:34px;height:34px;display:grid;place-items:center;background:var(--rise);color:var(--bone)}
+.pp .i{width:16px;height:16px}.big .pp{width:56px;height:56px;--c1:11px;background:var(--c);color:#000}.big .pp .i{width:24px;height:24px}
+.wide .pp{left:auto;right:12px;bottom:25px}.wide .go{padding-right:120px;justify-content:center}
+.live .pp{background:var(--c);color:#000}.go:active .pp{background:var(--bone);color:#000}
+.open{position:absolute;top:2px;right:2px;color:var(--ash)}.open .i{width:20px;height:20px}.wide .open{right:52px;top:20px}
 @media(min-width:1108px){#top{padding-inline:calc(50vw - 540px)}}
-@media(min-width:820px){.page{grid-template-columns:1fr 1.200fr}.p.big{grid-row:1/4;height:100%}.p{height:172px}}
+@media(min-width:820px){.page{grid-template-columns:repeat(4,1fr)}.p.big{grid-column:1/3;grid-row:1/3;height:auto}.p.wide{grid-column:auto;height:118px}.wide .k{font-size:108px;right:2px;bottom:-.2em}.wide .pp{left:14px;right:auto;bottom:12px}.wide .open{right:2px;top:2px}.wide .go{padding-right:50px}.sp.page{grid-template-columns:2fr 1fr 1fr}.sp .p.big{grid-column:1;grid-row:1;height:200px}.sp .p{height:200px}}
 /* SoundCloud or Spotify */
-.src{display:grid;grid-template-columns:1fr 1fr;height:50px;margin-bottom:8px;max-width:460px}
-.src button{position:relative;padding:0;border:0;background:var(--ink);font:900 17px/1 var(--disp);outline-offset:-9px}
-.src button:first-child{clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}.src button+button{margin-left:-8px;clip-path:polygon(14px 0,100% 0,100% 100%,0 100%)}
-.src span{position:absolute;inset:0;display:grid;place-items:center;background:var(--paper);clip-path:polygon(3px 3px,calc(100% - 3.900px) 3px,calc(100% - 16.300px) calc(100% - 3px),3px calc(100% - 3px))}
-.src button+button span{clip-path:polygon(16.300px 3px,calc(100% - 3px) 3px,calc(100% - 3px) calc(100% - 3px),3.900px calc(100% - 3px))}
-.src [aria-pressed=true] span{background:var(--ink);color:var(--paper)}
-.sp .row.a{grid-template-columns:1.100fr 1.120fr}.sp .row .cap b{font-size:16px}
-@media(min-width:820px){.sp .p.big{grid-row:auto;height:220px}.sp .p{height:220px}}
+.src{--c1:9px;display:grid;grid-template-columns:1fr 1fr;height:46px;margin-bottom:10px;max-width:460px;background:var(--slate)}
+.src button{padding:0;border:0;background:none;color:var(--ash);font:600 16px/1 var(--text);outline-offset:-6px}
+.src [aria-pressed=true]{color:var(--bone);background:var(--rise);box-shadow:inset 0 -2px 0 var(--acc)}
 /* first run */
-.poster{height:clamp(170px,31vh,340px);margin-bottom:14px}.poster .art{clip-path:polygon(3px 3px,calc(100% - 3px) 3px,calc(100% - 3px) calc(100% - 34px),3px calc(100% - 3px))}.poster.p{clip-path:polygon(0 0,100% 0,100% calc(100% - 31px),0 100%)}
-.form{display:grid;gap:12px;max-width:560px}.form form{display:grid;gap:10px}.form label{font-weight:900}
-.count{font:900 clamp(72px,24vw,150px)/.95 var(--disp);letter-spacing:-.02em}
-.last{min-height:48px;font-weight:700}
+.poster{height:clamp(150px,26vh,260px);margin-bottom:16px}.poster .k{font-size:220px;opacity:.9;right:12px}
+.form{display:grid;gap:12px;max-width:560px}.form form{display:grid;gap:10px}.form label{font-weight:600}
+.count{font:italic 800 clamp(72px,24vw,150px)/.95 var(--disp);color:var(--acc)}
+.last{min-height:48px;font-weight:500}
 /* lists */
-.head{display:grid;gap:10px;margin-bottom:6px}.acts{display:flex;flex-wrap:wrap;gap:8px}.banner{height:clamp(110px,28vw,190px)}
-.find{position:sticky;top:0;z-index:2;background:var(--paper);padding:2px 0 8px}.find label{position:relative;display:block}.find .i{position:absolute;left:14px;top:13px}.find input{padding-left:48px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-top:8px;scrollbar-width:none}.chips button{flex:none;min-height:44px;padding:4px 12px;border:2px solid var(--ink);background:var(--paper);font-size:15px;font-weight:700}.chips [aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.list{list-style:none;margin:0;padding:0}.list li{display:flex;align-items:center;border-top:1px solid var(--hair)}
-.s{flex:1;display:flex;align-items:center;gap:12px;min-height:66px;padding:7px 0;border:0;background:none;text-align:left}
-.th{position:relative;flex:none;width:50px;height:50px;display:grid;place-items:center;overflow:hidden;background:var(--ink) radial-gradient(circle,var(--paper) 1.500px,transparent 1.800px) 0 0/7px 7px;font:900 21px/1 var(--disp);color:var(--ink)}
-.th em{font-style:normal;background:var(--paper);padding:3px 7px 5px}.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tx{flex:1;display:grid;line-height:1.3}.tx b{font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.tx span{font-size:14px;color:var(--mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.du{font-size:14px;color:var(--mid);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:5px}.du .i{width:17px;height:17px}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.list .on{background:var(--ink);color:var(--paper)}.list .on span,.list .on .du{color:inherit}.list .on .s{padding-left:8px}.list .on .th{color:var(--ink)}
-.sec{margin:26px 0 8px;display:grid;gap:6px}
+.head{position:relative;display:grid;gap:10px;margin-bottom:8px;padding:6px 0 2px;overflow:hidden}.head>*{position:relative}.head>.k{position:absolute;font-size:150px;right:4px;top:-.12em;bottom:auto;opacity:.24}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.find{position:sticky;top:0;z-index:2;background:var(--void);padding:2px 0 8px}.find label{position:relative;display:block}.find .i{position:absolute;left:14px;top:13px;color:var(--ash)}.find input{padding-left:48px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-top:8px;scrollbar-width:none}.chips button{--c1:7px;flex:none;min-height:40px;padding:4px 14px;border:0;background:var(--slate);color:var(--ash);font-size:14.5px;font-weight:500}.chips [aria-pressed=true]{background:var(--bone);color:#000;font-weight:600}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;align-items:center;border-top:1px solid #191c26}
+.s{flex:1;display:flex;align-items:center;gap:12px;min-height:62px;padding:7px 0;border:0;background:none;color:inherit;text-align:left;outline-offset:-3px}
+.th{--c1:7px;position:relative;flex:none;width:48px;height:48px;display:grid;place-items:center;overflow:hidden;background:var(--rise)}
+.th em{font:italic 800 20px/1 var(--disp);color:var(--ash)}.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tx{flex:1;display:grid;line-height:1.3}.tx b{font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.tx span{font-size:13.5px;color:var(--ash);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.du{font-size:13.5px;color:var(--ash);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:5px}.du .i{width:17px;height:17px}
+.list li>.sq{color:var(--ash)}
+.list .on{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 20%,transparent),transparent 75%);box-shadow:inset 3px 0 0 var(--acc)}.list .on .s{padding-left:10px}.list .on .tx b{color:var(--acc)}
+.list .away .tx b,.list .away .th{opacity:.55}
+.sec{margin:28px 0 8px;display:grid;gap:8px}
 #more{height:1px}
 </style>
 <main id="view" tabindex="-1"></main>
 
 <style>
-#dock{border-top:4px solid var(--ink);background:var(--paper);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-#deck{background:#f2f2f2;position:relative;overflow:hidden}.first #deck,.first #ctl{display:none}
-.d{height:0;overflow:hidden}.d.up{height:120px}.d iframe{display:block;width:100%;height:120px;border:0}
-.mini .d.up,.mini .d iframe{height:20px}.mini #dFile.up,.mini #dNone.up{height:0}
-#dNone{display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--wash)}#dNone.up{border-bottom:1px solid var(--hair)}#dNone:not(.up){padding:0}#dNone svg{width:74px;height:74px;flex:none}
-#dFile{background:var(--paper)}#dFile>div{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;height:120px;padding:10px 14px}#dFile .th{width:62px;height:62px}
-#dFile label{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--red);background:none}
-#nudge{display:flex;gap:10px;align-items:center;padding:7px 14px;background:var(--red);color:#fff;font-weight:700;font-size:15px;line-height:1.3}#nudge .i{margin-left:5px}#nudge button{margin-left:auto;flex:none}
-#ctl{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:3px 8px;max-width:620px;margin-inline:auto}
-#ctl .main{width:52px;height:52px;border-radius:50%;background:var(--red);color:#fff}#ctl .main .i{margin-left:2px}#ctl .main.on .i{margin:0}#ctl .off{color:var(--mid);opacity:.75}
-#ctl .one{position:relative}#ctl .one::after{content:"1";position:absolute;right:3px;top:3px;width:17px;height:17px;border-radius:50%;background:var(--red);color:#fff;font:900 12px/17px var(--text);text-align:center}
+/* The player is one piece with two shapes: a bar at the bottom, and the whole screen (.full). SoundCloud's own frame stays out
+   of sight unless it needs a tap (.tap). YouTube's frame has to be on screen while it plays (.yt). */
+#dock{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"deck deck" "nudge nudge" "line line" "bar ctl" "tabs tabs";background:var(--slate);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#npHead,#cover,#meta,#seekRow,#mix{display:none}
+#deck{grid-area:deck;position:relative;overflow:hidden;background:#000}
+.d{height:0;overflow:hidden}.d iframe{display:block;width:100%;height:120px;border:0}
+.tap .d.up{height:120px}
+#dTube.up{height:auto;display:grid;justify-content:center}#dTube iframe{width:min(100vw,392px);height:max(200px,min(56.250vw,220px))}
+#nudge{grid-area:nudge;display:flex;gap:10px;align-items:center;padding:7px 14px;background:var(--acc);color:#000;font-weight:600;font-size:15px;line-height:1.3}#nudge .i{margin-left:5px}#nudge button{margin-left:auto;flex:none}
+#line{grid-area:line;height:2px;background:var(--edge)}#line i{display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--acc)}
+#bar{grid-area:bar;display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 4px 8px 12px;border:0;background:none;color:inherit;text-align:left;outline-offset:-4px}
+#bar .th{width:46px;height:46px}#bar .tx b{-webkit-line-clamp:1}
+#ctl{grid-area:ctl;display:flex;align-items:center;gap:2px;padding-right:6px}
+#ctl .sq{display:none;width:48px;height:48px}#ctl [data-a=toggle],#ctl [data-a=next]{display:grid}
+#ctl .main{--c1:9px;background:var(--acc);color:#000}#ctl .main .i{margin-left:2px}#ctl .main.on .i{margin:0}#ctl .off{color:var(--ash);opacity:.7}#ctl .lit{color:var(--acc)}
+#ctl .one{position:relative}#ctl .one::after{content:"1";position:absolute;right:4px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--acc);color:#000;font:600 11px/16px var(--text);text-align:center}
 #ctl .wait .i{animation:wait 1s linear infinite}@keyframes wait{50%{opacity:.25}}
-#mix{display:flex;align-items:center;gap:6px;padding:0 10px 4px;max-width:620px;margin-inline:auto}#mix input{flex:1}#mix .b{min-height:40px;padding:2px 10px;font-size:14px;border-width:2px;gap:5px;white-space:nowrap}#mix .b .i{width:20px;height:20px}#mix .b.on{background:var(--ink);color:var(--paper)}.first #mix{display:none}
-#tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--hair)}
-#tabs button{display:flex;align-items:center;justify-content:center;gap:7px;height:50px;border:0;background:none;font-weight:700;color:var(--mid)}#tabs [aria-current=page]{color:var(--ink);font-weight:900}#tabs [aria-current=page] .i{stroke-width:3.400}
-@media(min-width:820px){#dock{display:grid;grid-template:"d d" auto "n n" auto "t c" auto "t m" auto/1fr 1fr}#deck{grid-area:d}#nudge{grid-area:n}#ctl{grid-area:c;width:100%}#mix{grid-area:m;width:100%}#tabs{grid-area:t;border:0;align-items:center}}
-dialog{width:min(560px,100%);max-width:100%;max-height:88dvh;margin:auto auto 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));border:4px solid var(--ink);border-bottom:0;background:var(--paper);color:var(--ink);overflow-y:auto}
-dialog::backdrop{background:rgb(0 0 0/.55)}dialog[open]{animation:up .18s ease-out}@keyframes up{from{transform:translateY(40px)}}
-.sh{display:grid;gap:14px}.sh form{display:grid;gap:10px}.sh label{font-weight:900}.up5{margin:6px 0 0;padding-left:22px;line-height:1.5}.sh header{display:flex;gap:10px;align-items:start}.sh header>div{flex:1}.sh header .sq{margin:-8px -8px 0 0}
-.tog{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tog button{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:6px 12px;border:3px solid var(--ink);background:var(--paper);font:900 17px/1.1 var(--disp)}.tog [aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.ln{display:flex;align-items:center;gap:12px;justify-content:space-between;padding-top:14px;border-top:1px solid var(--hair)}.ln>div{flex:1}
-.sw{flex:none;width:58px;height:34px;padding:0;border:3px solid var(--ink);background:var(--paper)}.sw::after{content:"";display:block;width:24px;height:22px;margin:3px;background:var(--ink)}.sw[aria-checked=true]{background:var(--red)}.sw[aria-checked=true]::after{margin-left:25px;background:#fff}
-#toast{position:fixed;left:50%;bottom:calc(250px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;width:max-content;max-width:calc(100% - 28px);padding:10px 16px;background:var(--ink);color:var(--paper);font-weight:700;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .15s}#toast.up{opacity:1}
+.first #bar,.first #ctl,.first #line{display:none}
+#tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #191c26}
+#tabs button{display:flex;align-items:center;justify-content:center;gap:7px;height:50px;border:0;background:none;font-weight:500;color:var(--ash);outline-offset:-4px}#tabs [aria-current=page]{color:var(--bone);font-weight:600}
+#mix{align-items:center;gap:8px}#mix input{flex:1}#vol:disabled{display:none}#volNote{flex:1}
+#mix .zz{--c1:8px;background:var(--rise);padding:0 12px;height:42px}#mix .zz.on{background:var(--acc);color:#000}
+/* the whole screen */
+#dock.full{position:fixed;inset:0;z-index:5;overflow:hidden;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto auto auto auto;grid-template-areas:"head" "art" "meta" "seek" "deck" "nudge" "ctl" "mix";gap:0;padding:calc(env(safe-area-inset-top,0px) + 6px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(20px,env(safe-area-inset-left,0px));background:radial-gradient(120% 55% at 50% 0,color-mix(in srgb,var(--acc) 26%,transparent),transparent 72%),var(--void)}
+#dock.full::before{content:"";position:absolute;inset:-60px;z-index:-1;background:var(--art,none) center/cover;filter:blur(46px) saturate(1.3);opacity:.34}
+#dock.full #bar,#dock.full #tabs,#dock.full #line{display:none}
+#dock.full #npHead{grid-area:head;display:flex;align-items:center;gap:4px;min-height:48px;margin-inline:-12px}#npFrom{flex:1;text-align:center;font-size:14px;font-weight:500;color:var(--ash);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dock.full #cover{grid-area:art;display:grid;place-items:center;min-height:0;padding:6px 0 14px}
+#cover .art{--c1:22px;position:relative;height:100%;max-height:min(100%,calc(100vw - 40px),520px);aspect-ratio:1;max-width:100%;display:grid;place-items:center;overflow:hidden;background:var(--slate)}
+#cover em{font:italic 800 120px/1 var(--disp);color:var(--edge)}#cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#dock.full.yt #cover{display:none}#dock.full.yt #deck{grid-area:art;align-self:center;background:none}#dock.full.yt #dTube iframe{width:min(calc(100vw - 40px),640px);height:max(200px,min(calc(56.250vw - 22px),360px))}
+#dock.full #meta{grid-area:meta;display:grid;gap:3px;padding-bottom:6px}#npT{font:italic 800 25px/1.1 var(--disp);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}#npA{color:var(--ash);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#npSrc{justify-self:start;font-size:13.5px;color:var(--ash)}
+#dock.full #seekRow{grid-area:seek;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:13.5px;color:var(--ash);font-variant-numeric:tabular-nums}
+#dock.full #deck{grid-area:deck}#dock.full #nudge{margin-inline:-20px}
+#dock.full #ctl{grid-area:ctl;justify-content:space-between;width:100%;max-width:440px;margin-inline:auto;padding:10px 0 12px}
+#dock.full #ctl .sq{display:grid;width:52px;height:52px}#dock.full #ctl .main{width:72px;height:72px;--c1:14px}#dock.full #ctl .main .i{width:30px;height:30px}
+#dock.full #mix{grid-area:mix;display:flex;width:100%;max-width:440px;margin-inline:auto}
+@media(min-width:900px){
+#dock:not(.full){grid-template-columns:minmax(0,1fr) minmax(300px,480px) minmax(0,1fr);grid-template-areas:"deck deck deck" "nudge nudge nudge" "bar ctl mix" "bar seek mix" "tabs tabs tabs"}
+#dock:not(.full) #line{display:none}#dock:not(.full) #ctl{justify-content:center;padding:6px 0 0}#dock:not(.full) #ctl .sq{display:grid;width:44px;height:40px}
+#dock:not(.full) #seekRow{grid-area:seek;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:13px;color:var(--ash);font-variant-numeric:tabular-nums;padding-bottom:4px}
+#dock:not(.full) #mix{grid-area:mix;display:flex;justify-self:end;align-self:center;width:min(100%,300px);padding-right:14px}#dock:not(.full) #mix .zz{display:none}
+#dock:not(.full) #bar{grid-row:3/5}.first #seekRow,.first #mix{display:none!important}}
+dialog{width:min(560px,100%);max-width:100%;max-height:88dvh;margin:auto auto 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));border:0;border-top:2px solid var(--acc);background:var(--slate);color:var(--bone);overflow-y:auto}
+dialog::backdrop{background:rgb(0 0 0/.7)}dialog[open]{animation:up .18s ease-out}@keyframes up{from{transform:translateY(40px)}}
+.sh{display:grid;gap:14px}.sh form{display:grid;gap:10px}.sh label{font-weight:600}.sh input[type=text]{background:var(--void)}.up5{margin:6px 0 0;padding-left:22px;line-height:1.5;color:var(--ash)}.sh header{display:flex;gap:10px;align-items:start}.sh header>div{flex:1}.sh header .sq{margin:-8px -8px 0 0}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tog button{--c1:9px;display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:6px 14px;border:0;background:var(--rise);color:var(--bone);font:600 16px/1.1 var(--text);outline-offset:-4px}.tog [aria-pressed=true]{background:var(--acc);color:#000}.tog [disabled]{opacity:.4}
+.ln{display:flex;align-items:center;gap:12px;justify-content:space-between;padding-top:14px;border-top:1px solid var(--edge)}.ln>div{flex:1}.ln b{font-weight:600}
+.sw{flex:none;width:56px;height:32px;padding:0;border:0;background:var(--edge)}.sw::after{content:"";display:block;width:24px;height:24px;margin:4px;background:var(--ash)}.sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{margin-left:28px;background:#000}
+#toast{--c1:8px;position:fixed;left:50%;bottom:250px;transform:translateX(-50%);z-index:9;width:max-content;max-width:calc(100% - 28px);padding:10px 16px;background:var(--bone);color:#000;font-weight:500;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .15s}#toast.up{opacity:1}
 #lab{position:absolute;left:-9999px;top:0;width:320px;height:166px;overflow:hidden}
 </style>
 <section id="dock" aria-label="Player">
+  <div id="npHead"><button class="sq" data-a="mini" id="npClose" aria-label="Close the player"><svg class="i l" aria-hidden="true"><use href="#i-down"/></svg></button><span id="npFrom"></span><button class="sq" data-a="nowsong" id="npAdd" aria-label="Add this song to a mode"><svg class="i l" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+  <div id="cover"></div>
   <div id="deck">
     <div class="d" id="dMain"></div>
     <div class="d" id="dSide"></div>
     <div class="d" id="dSpare"></div>
     <div class="d" id="dSolo"></div>
-    <div class="d" id="dFile"><div>
-      <span class="th" id="fArt"></span>
-      <span class="tx"><b id="fName"></b><span id="fBy"></span></span>
-      <label><span id="fPos">0:00</span><input type="range" id="fSeek" min="0" max="1000" value="0" aria-label="Position in song"><span id="fLen">0:00</span></label>
-    </div></div>
-    <div class="d up" id="dNone"></div>
+    <div class="d" id="dTube"></div>
   </div>
+  <div id="meta"><b id="npT"></b><span id="npA"></span><a id="npSrc" target="_blank" rel="noopener" hidden></a></div>
+  <label id="seekRow"><span id="pos">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in song"><span id="len">0:00</span></label>
   <p id="nudge" hidden><svg class="i l" aria-hidden="true"><use href="#i-up"/></svg><span></span><button class="sq" data-a="nudgeoff" aria-label="Close tip"><svg class="i l" aria-hidden="true"><use href="#i-x"/></svg></button></p>
+  <div id="line"><i></i></div>
+  <button id="bar" data-a="full"><span class="vh">Open the player: </span><span class="th" id="bArt"></span><span class="tx"><b id="bT"></b><span id="bA"></span></span></button>
   <div id="ctl"></div>
-  <div id="mix"><button class="sq" data-a="mute" id="muteB"></button><input type="range" id="vol" min="0" max="100" step="1" value="100" aria-label="Volume"><button class="b" data-a="sleep" id="sleepB"></button></div>
+  <div id="mix"><button class="sq" data-a="mute" id="muteB"></button><input type="range" id="vol" min="0" max="100" step="1" value="100" aria-label="Volume"><span class="small" id="volNote" hidden>On an iPhone the side buttons set the volume.</span><button class="zz" data-a="sleep"></button></div>
   <nav id="tabs" aria-label="Sections"></nav>
 </section>
 <dialog id="sheet" aria-label="Options"></dialog>
@@ -197,14 +223,14 @@ const weekKey = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay(
 const seedOf = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const mix = (list, r = Math.random) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.style.bottom = $('#dock').offsetHeight + 14 + 'px'; e.classList.add('up'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('up'), 3600); };
+let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.style.bottom = (full ? 110 : $('#dock').offsetHeight + 14) + 'px'; e.classList.add('up'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('up'), 3600); };
 
 /* ------------------------------------------------------- what is remembered */
 const KEY = 'surge.v1';
 const MODES = [
   {id:'gym', name:'Gym', word:'hardstyle, tren, rage, gym, workout, zyzz'}, {id:'focus', name:'Focus', word:'slowed, reverb, lofi, ambient, instrumental'},
-  {id:'reset', name:'Reset', word:'goku, vegeta, naruto, asta, eren, griffith, guts, solo leveling'}, {id:'morning', name:'Morning', word:'motivation, speech, goggins, discipline'}];
-const blank = () => ({v:1, me:null, songs:{}, likes:[], added:[], lists:[], gone:[], modes:{gym:[], focus:[], reset:[], morning:[]},
+  {id:'reset', name:'Reset', word:'goku, vegeta, naruto, asta, eren, griffith, guts, solo leveling'}, {id:'morning', name:'Morning', word:'motivation, speech, goggins, discipline'}, {id:'sleep', name:'Sleep', word:'sleep, lullaby, calm, peaceful'}];
+const blank = () => ({v:1, me:null, songs:{}, likes:[], added:[], lists:[], gone:[], modes:{gym:[], focus:[], reset:[], morning:[], sleep:[]},
   plays:{}, daily:null, weekly:null, prefs:{shuffle:false, repeat:'all', mini:false, skipAds:false, vol:100, mute:false}});
 const shape = o => { const b = blank(); if (!o || o.v !== 1) return b; const s = {...b, ...o}; s.lists = s.lists.map(l => ({at:0, ...l, ids:l.ids || []})); s.modes = {...b.modes, ...o.modes}; s.prefs = {...b.prefs, ...o.prefs}; return s; };
 let S = blank(), saveT, sample = false, loaded = false, roomy = false;
@@ -214,11 +240,11 @@ const ROOM = 1.5e6;
 const big = fn => new Promise((ok, no) => { const r = indexedDB.open('surge-songs', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onerror = () => no(r.error);
   r.onsuccess = () => { const d = r.result, t = d.transaction('kv', 'readwrite'), q = fn(t.objectStore('kv')); t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; }; });
 const stored = (async () => {
-  let o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  await null; let o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch {}
   const get = async key => JSON.parse(await Promise.race([big(k => k.get(key)), new Promise((ok, no) => setTimeout(no, 8000))]));
   if (o?.big) { roomy = true; try { o = await get('state'); } catch { o = null; } }
   S = shape(o); loaded = true;
-  if (S.pack?.sp) try { P = grow(await get('spotify')); T = new Map(await get('twins')); } catch { S.tsig = ''; }
+  if (S.pack?.sp) try { const o = await get('spotify'); P = grow(o); Y = tubes(o); T = new Map(await get('twins')); } catch { S.tsig = ''; }
 })();
 const hold = () => navigator.storage?.persist?.().catch(() => {});      // asks the phone not to clear Surge when space runs low
 const flush = () => {
@@ -254,16 +280,21 @@ const library = () => [...new Set([...allIds(), ...S.lists.flatMap(l => l.ids)])
 /* His Spotify side. P holds name, liked, lists and songs, by Spotify's own 22-letter numbers. On phones Spotify's web player
    stops after 30 seconds, so a Spotify song plays through its twin: the same recording in his SoundCloud library (T).
    whole: the twin, when it plays in full. Songs without one open in the Spotify app. */
-let P = null, T = new Map();
+let P = null, T = new Map(), Y = new Map();
 const spot = id => id.length === 22, song = id => S.songs[id] || P?.songs[id];
 const whole = id => { const t = T.get(id), s = t && S.songs[t]; return s && !s.y ? t : ''; };
-const real = ids => ids.some(spot) ? [...new Set(ids.map(i => spot(i) ? whole(i) : i).filter(Boolean))] : ids;
-const spAll = () => P ? [...new Set([...P.liked, ...P.lists.flatMap(l => l.ids)])] : [], spRest = () => spAll().filter(i => !whole(i));
+/* Y: the YouTube video that is the same recording, for a Spotify song. yt in what is remembered holds the ones he set himself,
+   and '' for one he took away. here: what a Spotify song plays as in Surge, its SoundCloud twin's number or, through YouTube,
+   its own. */
+const tube = id => { const v = S.yt?.[id]; return v === '' ? '' : v || Y.get(id) || ''; }, here = id => whole(id) || (tube(id) ? id : '');
+const tubes = o => new Map((o.yt || []).map(([n, v]) => [o.songs[n][0], v]));
+const real = ids => ids.some(spot) ? [...new Set(ids.map(i => spot(i) ? here(i) : i).filter(Boolean))] : ids;
+const spAll = () => P ? [...new Set([...P.liked, ...P.lists.flatMap(l => l.ids)])] : [], spRest = () => spAll().filter(i => !here(i));
 const src = () => P && S.prefs.src === 'sp' ? 'sp' : 'sc';
 /* The packed file keeps songs as short rows and lists as row numbers. This spreads them out again. */
 const grow = o => { const id = o.songs.map(x => x[0]), pick = l => l.map(n => id[n]); return {...o, songs:Object.fromEntries(o.songs.map(([i, t, a, d, g, al]) => [i, {t, a, d, ...(g && {g:g.length === 24 ? 'i.scdn.co/image/ab67616d00001e02' + g : g}), ...(al && {al})}])), liked:pick(o.liked), lists:o.lists.map(l => ({...l, ids:pick(l.ids)}))}; };
 /* What Play and Shuffle use: no blocked songs, no 30-second previews unless there is nothing else */
-const usable = ids => { const ok = ids.filter(i => S.songs[i] && S.songs[i].y !== 'B' && !(S.prefs.skipAds && S.songs[i].ad)), full = ok.filter(i => S.songs[i].y !== 'S'); return full.length ? full : ok; };
+const usable = ids => { const ok = ids.filter(i => spot(i) ? tube(i) : S.songs[i] && S.songs[i].y !== 'B' && !(S.prefs.skipAds && S.songs[i].ad)), full = ok.filter(i => spot(i) || S.songs[i].y !== 'S'); return full.length ? full : ok; };
 const tidy = () => { const keep = new Set([...allIds(), ...Object.keys(S.plays), ...S.lists.flatMap(l => l.ids), ...Object.values(S.modes).flat(), ...(S.daily?.ids || []), ...(S.weekly?.ids || []), ...Object.values(S.twins || {}), ...(Q.kind === 'sc' ? Q.ids : [])]); for (const i in S.songs) if (!keep.has(i)) delete S.songs[i]; };
 
 /* ------------------------------------------------ SoundCloud's own player */
@@ -353,6 +384,55 @@ const main = new Deck('#dMain'), solo = new Deck('#dSolo'); let side = new Deck(
 function warm(key) { if (sc !== 'on' || sample || !key || side.key === key || spare.key === key) return; spare.open(key).then(ok => ok && spare.key === key && spare.read()); }
 const trade = () => { [side, spare] = [spare, side]; };
 
+/* ------------------------------------------------ YouTube's own player */
+/* A Spotify song with no SoundCloud twin plays through YouTube's embedded player. YouTube wants that player on screen while it
+   plays, and on a phone it stops when the screen locks. One player is opened ahead of time, so that on an iPhone the order to
+   play can leave inside the tap. yt: none, wait, on, off. */
+let yt = 'none', tubeT;
+const ytApi = () => new Promise(ok => { if (window.YT?.Player) return ok(true); const was = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { was?.(); ok(true); };
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => ok(false); setTimeout(() => ok(!!window.YT?.Player), 12000); document.head.append(s); });
+const tubeDeck = {el:$('#dTube'), p:null, ready:false, heard:false, tried:0, going:null,
+  warm() { return this.going ??= (async () => {
+    if (sample) return false; yt = 'wait'; if (!await ytApi()) { yt = 'off'; this.going = null; return false; }
+    return new Promise(ok => { const d = document.createElement('div'); this.el.replaceChildren(d);
+      this.p = new YT.Player(d, {width:'392', height:'220', playerVars:{playsinline:1, rel:0, fs:0, origin:location.origin}, events:{
+        onReady: () => { this.ready = true; yt = 'on'; setVol(); ok(true); }, onStateChange: e => onTube(e.data), onError: e => onTubeError(e.data)}});
+      setTimeout(() => { if (!this.ready) { yt = 'off'; this.going = null; ok(false); } }, 15000); }); })(); },
+  play(id) { if (!this.heard) this.tried = Date.now(); this.p.loadVideoById(tube(id)); },
+  hush() { if (this.ready && (this.heard || this.tried)) try { this.p.pauseVideo(); } catch {} }};
+const anyTube = () => !!P && (Y.size > 0 || Object.values(S.yt || {}).some(Boolean));
+const warmTube = () => { if (yt === 'none' && !sample && sc !== 'wait' && anyTube()) tubeDeck.warm(); };
+const TUBETIP = 'Tap play on the video above.';
+async function startTube(id) {
+  if (!tube(id)) return Q.ids.some(x => !spot(x) || tube(x)) ? step(1) : toast('Nothing here can play yet.');
+  now = id; waiting = true; want = {id, tries:0}; clearTimeout(nudgeT); hushAll(tubeDeck); setDeck(tubeDeck); prog(0, song(id)?.d || 0); mark();
+  if (yt !== 'on') { const late = yt !== 'none' || iphone, ok = await tubeDeck.warm(); if (want?.id !== id) return;
+    if (!ok) { want = null; waiting = false; ctl(); return toast('YouTube could not be reached. Check your connection.'); }
+    if (late && iphone) { waiting = false; ctl(); return nudge(GO); } }      // the tap is long over on an iPhone, so it takes one more, on Surge's own play button
+  tubeDeck.play(id);
+  nudgeT = setTimeout(() => { if (want?.id === id && act === tubeDeck) { waiting = false; ctl(); nudge(TUBETIP); } }, 6000);
+}
+function onTube(st) {
+  const d = tubeDeck; if (act !== d) { if (st === 1) d.p.pauseVideo(); return; }      // it started while another player is the one in use
+  if (st === 1) { d.heard = true; tubeFails = 0; want = null; waiting = false; playing = true; cut = null; clearTimeout(nudgeT); nudge(''); setVol(); mark(); clearInterval(tubeT); tubeT = setInterval(tubeTick, 500); }
+  else if (st === 2) { if (!want) { playing = false; ctl(); live(); } }
+  else if (st === 0) { clearInterval(tubeT); if (!want && cut !== now) { cut = now; step(1, true); } }
+}
+function tubeTick() {
+  const d = tubeDeck; if (act !== d || want || !now) return clearInterval(tubeT);
+  const t = d.p.getCurrentTime?.() || 0, len = d.p.getDuration?.() || song(now)?.d || 0; prog(t, len);
+  if (S.sleep?.at && Date.now() >= S.sleep.at - 20000) sleepTick();
+  if (playing && counted !== now && t > Math.min(20, len / 2)) { counted = now; const p = S.plays[now] || {n:0}; S.plays[now] = {n:p.n + 1, at:Date.now()}; save(); }
+}
+/* YouTube says a video will not play: it is gone (100), or its owner keeps it off other sites (101, 150). It gives the same
+   answer for every video when it distrusts the connection, so no match is dropped: Surge moves on, and stops after three in a row. */
+let tubeFails = 0;
+function onTubeError(c) {
+  if (act !== tubeDeck || !want) return; const s = song(want.id); want = null; waiting = false; playing = false; clearTimeout(nudgeT); ctl(); live();
+  if (++tubeFails > 2 || Q.ids.length < 2) return toast(tubeFails > 2 ? 'YouTube is not playing videos on this connection right now. Try again later.' : `${s ? s.t : 'That song'}: YouTube will not play this video here.`);
+  toast(`${s ? s.t : 'That song'}: YouTube will not play this video here. Skipping it.`); setTimeout(() => step(1), 1200);
+}
+
 /* Looks at one public list through a hidden copy of the same player. SoundCloud sends lists in batches with pauses of a
    second or two, so calm is how many equal readings in a row (450 ms apart) count as the end. A playlist gives every song's
    number at once and the details later; while details are missing it gets at least 10 seconds of quiet before this gives up.
@@ -412,8 +492,12 @@ async function bring(text) {
   } catch (e) { job = null; if (!S.likes.length) S.me = null; slip = {text, err:e.message || 'Something went wrong. Try again.'}; save(); paint(); if (allIds().length) DO.add(); }
 }
 const done = t => { const soft = job?.open; job = slip = null; save(); hold(); if (soft) quiet(); else { V.tab = 'home'; V.set = null; paint(); } toast(t); setTimeout(pair, 600); };
-/* Once per library, also when the first import was cut short and only finished at a later opening */
-const fillModes = () => { if (S.filled) return; for (const m of MODES) if (!S.modes[m.id].length) S.modes[m.id] = hits(m.word); S.filled = 1; };
+/* Once per library, also when the first import was cut short and only finished at a later opening. Sleep came later (filled 2)
+   and waits for the playlists, because the ones he named for sleep are what fills it. */
+const fillModes = () => { if (S.filled >= 2) return; for (const m of MODES) if (m.id !== 'sleep' && !S.filled && !S.modes[m.id].length) S.modes[m.id] = hits(m.word);
+  S.filled = 1; const lists = S.lists.filter(l => !l.as); if (lists.some(l => !l.at)) return;
+  if (!S.modes.sleep.length) { const own = [...new Set(S.lists.filter(l => !l.as && /(^|[^\p{L}])sleep/u.test(plain(l.name))).flatMap(l => l.ids))].filter(i => S.songs[i] && S.songs[i].y !== 'B'); S.modes.sleep = own.length ? own : hits(MODES.find(m => m.id === 'sleep').word, true); }
+  if (lists.length) S.filled = 2; };
 const bare = (name, by) => name.endsWith(' by ' + by) ? name.slice(0, -4 - by.length) : name;
 
 /* ------------------------------------------------- playlists in the link */
@@ -452,7 +536,7 @@ async function readLists() {
   if (sc !== 'on' || readers) return; strikes = 0;
   const next = () => { const free = S.lists.filter(x => !busy.has(x.key) && !(failed[x.key] > 1)); return free.find(x => !x.at) || free.find(x => x.gap && x.tries < 4); };
   const go = async () => { readers++; for (let l; strikes < 4 && (l = next());) await readList(l); readers--; };
-  await Promise.all(Array.from({length:slow ? 2 : 4}, go)); if (S.lists.length) { save(); quiet(); }
+  await Promise.all(Array.from({length:slow ? 2 : 4}, go)); if (S.lists.length) { if (S.filled) fillModes(); save(); quiet(); }
 }
 const plLeft = () => S.lists.filter(l => !l.as && !l.at).length;
 const plNote = () => { const n = plLeft(), of = S.lists.filter(l => !l.as).length; return coming ? `Finding your playlists: ${coming.n} of ${coming.of}` : n ? `${of - n} of ${of} are here. The rest come over while Surge is open.` : ''; };
@@ -478,7 +562,7 @@ async function openPack(k) {
     for (const x of c.lists) { if (S.gone.includes(x.key)) continue; const l = mine.get(x.key); if (!l) S.lists.push({...x, at, pk:1}); else { l.pk = 1; if (!l.at || l.ids.length < x.ids.length) Object.assign(l, {ids:x.ids, at, gap:0}); } }
     fillModes();
   }
-  if (o.sp) { P = grow(o.sp); T = new Map(o.sp.tw.map(([n, i]) => [o.sp.songs[n][0], i])); await big(q => { q.put(JSON.stringify([...T]), 'twins'); return q.put(JSON.stringify({...o.sp, tw:undefined}), 'spotify'); }); S.tsig = c && sig() === sigOf(c.likes, c.lists) ? sig() : ''; for (const i in S.twins) setTwin(i, S.twins[i]); }
+  if (o.sp) { P = grow(o.sp); Y = tubes(o.sp); T = new Map(o.sp.tw.map(([n, i]) => [o.sp.songs[n][0], i])); await big(q => { q.put(JSON.stringify([...T]), 'twins'); return q.put(JSON.stringify({...o.sp, tw:undefined}), 'spotify'); }); S.tsig = c && sig() === sigOf(c.likes, c.lists) ? sig() : ''; for (const i in S.twins) setTwin(i, S.twins[i]); }
   S.pack = {k, made:o.made, sp:!!o.sp}; slip = null; tidy(); save(); hold(); pair();
 }
 const freshPack = async () => { if (!S.pack || sample) return; try { const {url} = await packAt(S.pack.k), r = await fetch(url + '.txt', {cache:'no-store'}); if (S.pack.sp && !P || r.ok && (await r.text()).trim() !== S.pack.made) { await openPack(S.pack.k); quiet(); toast('Your library was updated.'); } } catch {} };
@@ -526,7 +610,9 @@ async function pair() {
   const found = await findTwins(P.songs, lib, new Set(S.likes), () => nap(0)); pairing = false; if (!P) return;
   T = found; for (const i in S.twins) setTwin(i, S.twins[i]); S.tsig = at; save(); big(k => k.put(JSON.stringify([...T]), 'twins')).catch(() => {}); if (src() === 'sp') quiet();
 }
-async function useTwin(id, link) {      // a SoundCloud link he found himself for a Spotify song
+const vidOf = t => (String(t).match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/) || [])[1] || '';
+async function useTwin(id, link) {      // a YouTube or SoundCloud link he found himself for a Spotify song
+  const v = vidOf(link); if (v) { (S.yt ??= {})[id] = v; save(); $('#sheet').close(); paint(); warmTube(); return toast(`${P.songs[id].t} plays here now, through YouTube.`); }
   try {
     if (sc !== 'on') throw Error('SoundCloud could not be reached. Check your connection and try again.');
     const r = await resolve(link); if (r.kind !== 'tracks') throw Error('That link is not a single song.');
@@ -577,19 +663,25 @@ async function keepOwn(id, text) {      // a copy of SoundCloud's own list, save
 /* ------------------------------------------------------------- playing */
 let Q = {ids:[], at:0, from:'', kind:'sc', key:''};   // what plays next
 let act = null, now = null, playing = false, waiting = false, want = null, nudgeT, cut = null, counted = null, over = 0;   // over: when a list ended with repeat off
-const setDeck = d => { act = d; for (const e of document.querySelectorAll('.d')) e.classList.toggle('up', e === (d ? d.el || $('#dFile') : $('#dNone'))); };
-const nudge = t => { $('#nudge').hidden = !t; if (t) $('#nudge span').textContent = t; $('#dock').classList.toggle('mini', S.prefs.mini && !t); };
+const setDeck = d => { act = d; for (const e of document.querySelectorAll('.d')) e.classList.toggle('up', !!d && e === d.el); $('#dock').classList.toggle('yt', d === tubeDeck); };
+const nudge = t => { $('#nudge').hidden = !t; if (t) $('#nudge span').textContent = t; $('#dock').classList.toggle('tap', t === TIP); };
+/* Where the song is: the line on the bar, and the slider in the full player */
+let seekDrag = false;
+const prog = (t, d) => { const k = d > 0 ? Math.min(1, Math.max(0, t / d)) : 0; $('#dock').style.setProperty('--p', k.toFixed(4)); if (!seekDrag) { $('#seek').value = Math.round(k * 1000); $('#pos').textContent = clock(t); } $('#len').textContent = clock(d); };
+const lenNow = () => act?.file ? $('#aud').duration || 0 : act === tubeDeck ? tubeDeck.p?.getDuration?.() || song(now)?.d || 0 : song(now)?.d || 0;
+function seekTo(k) { seekDrag = false; const d = lenNow(); if (!d || !act) return; if (act.file) $('#aud').currentTime = k * d; else if (act === tubeDeck) tubeDeck.p.seekTo(k * d, true); else act.w?.seekTo(k * d * 1000); prog(k * d, d); }
 
 function playSet(ids, first, from, opt = {}) {
   ids = opt.kind === 'file' ? ids : usable(ids);
   if (first && !ids.includes(first)) ids = [first, ...ids];
   if (!ids.length) return toast('Nothing here can play yet.');
+  if (ids.some(spot)) warmTube();
   if (opt.shuffle !== undefined) S.prefs.shuffle = opt.shuffle;
   const base = ids, home = iphone && !opt.key && opt.kind !== 'file' ? homes(ids) : null; let at = 0;
   if (opt.key && spare.key === opt.key && side.key !== opt.key) trade();
   if (S.prefs.shuffle) { const picked = !!first; if (!first && opt.key && opt.key !== side.key) first = mix(ids.slice(0, 4))[0]; ids = together(first ? [first, ...mix(ids.filter(i => i !== first))] : mix(ids), home, first);
     /* On an iPhone the first song has to be one SoundCloud's player has already listed, or the tap is spent on waiting */
-    if (iphone && !picked && opt.kind !== 'file') { const d = i => { const k = opt.key || home?.[i] || ''; return k ? side.key === k && side.has(i) : main.has(i); }, k = ids.findIndex(d); if (k > 0) ids = [...ids.slice(k), ...ids.slice(0, k)]; } }
+    if (iphone && !picked && opt.kind !== 'file') { const d = i => { if (spot(i)) return yt === 'on'; const k = opt.key || home?.[i] || ''; return k ? side.key === k && side.has(i) : main.has(i); }, k = ids.findIndex(d); if (k > 0) ids = [...ids.slice(k), ...ids.slice(0, k)]; } }
   else { ids = together(ids, home); at = first ? ids.indexOf(first) : 0; }
   const pl = S.lists.find(l => 'list:' + l.key === from); if (pl) pl.used = Date.now();
   Q = {ids, base, at, from, home, kind:opt.kind || 'sc', key:opt.key || ''};
@@ -612,9 +704,10 @@ async function start(id) {
   if (Q.kind === 'file') { want = null; hushAll(); return playFile(id); }
   $('#aud').pause();
   if (sample) { now = id; mark(); return toast("Made-up song. Your own play at jgeorge5-jpg.github.io/surge."); }
+  if (spot(id)) return startTube(id);
   if (sc === 'off') { sc = 'wait'; toast('Trying SoundCloud again…'); if (await loadApi()) { sc = 'on'; if (S.me) main.open(likesUrl()).then(ok => ok && readLikes()); } else { sc = 'off'; return toast('SoundCloud could not be reached. Songs in Files still play.'); } }
   if (sc === 'wait') return toast('Still opening SoundCloud. Try again in a second.');
-  now = id; waiting = true; want = {id, tries:0}; mark();
+  now = id; waiting = true; want = {id, tries:0}; prog(0, S.songs[id]?.d || 0); mark();
   clearTimeout(nudgeT);
   const tip = t => { if (want?.id === id) { waiting = false; ctl(); nudge(typeof t === 'string' ? t : TIP); } };
   const use = d => { setDeck(d); hushAll(d); };
@@ -637,7 +730,7 @@ async function start(id) {
   }
   if (!iphone) nudgeT = setTimeout(tip, main.has(id) || side.has(id) ? 3200 : 5500);
 }
-const hushAll = d => { for (const o of DECKS) if (o !== d) o.hush(); };
+const hushAll = d => { for (const o of [...DECKS, tubeDeck]) if (o !== d) o.hush(); };
 const nextId = () => Q.ids[(Q.at + 1) % Q.ids.length];
 /* True when SoundCloud's player will move to the right song without help, which also works with the screen off */
 const byItself = d => !S.sleep?.song && S.prefs.repeat !== 'one' && Q.at + 1 < Q.ids.length && d.at.get(nextId()) === d.at.get(now) + 1;
@@ -646,7 +739,7 @@ function step(n, auto) {
   if (auto && S.sleep?.song) return sleepNow();
   if (auto && S.prefs.repeat === 'one') return start(now);
   let at = Q.at + n;
-  if (at >= Q.ids.length) { if (auto && S.prefs.repeat === 'off') { over = Date.now(); return act?.w?.pause(); } if (S.prefs.shuffle) Q.ids = together(mix(Q.base), Q.home); at = 0; }
+  if (at >= Q.ids.length) { if (auto && S.prefs.repeat === 'off') { over = Date.now(); return act === tubeDeck ? tubeDeck.p.pauseVideo() : act?.w?.pause(); } if (S.prefs.shuffle) Q.ids = together(mix(Q.base), Q.home); at = 0; }
   if (at < 0) at = Q.ids.length - 1;
   /* On an iPhone a song still loading would ask for another tap, so one that is ready goes first */
   const from = keyFor(Q.ids[at]);
@@ -676,6 +769,7 @@ function onProgress(d, e) {
   if (d !== act || want || !now) return;
   const s = S.songs[now]; if (!s) return;
   if (!playing) truth(d);
+  prog(e.currentPosition / 1000, s.d);
   if (S.sleep?.at && Date.now() >= S.sleep.at - 20000) sleepTick();
   if (counted !== now && e.currentPosition > Math.min(20000, s.d * 500)) { counted = now; const p = S.plays[now] || {n:0}; S.plays[now] = {n:p.n + 1, at:Date.now()}; save(); }
   if (cut !== now && s.d * 1000 - e.currentPosition < 500 && !byItself(d)) { cut = now; step(1, true); }
@@ -685,8 +779,9 @@ function onError(d) { if (d !== act || !want) return; const s = S.songs[want.id]
 function toggle() {
   if (Q.kind === 'file' && act?.file) { const a = $('#aud'); return a.paused ? a.play() : a.pause(); }
   if (!now) { const ids = allIds(); return ids.length ? playSet(ids, null, 'all', {shuffle:true}) : go({tab:'home', set:null}); }
-  if (!act?.w) return start(now);
   if (over) { Q.at = 0; return start(Q.ids[0]); }
+  if (act === tubeDeck && tubeDeck.ready) { nudge(''); if (want) { waiting = true; ctl(); return tubeDeck.play(want.id); } return playing ? tubeDeck.p.pauseVideo() : tubeDeck.p.playVideo(); }
+  if (!act?.w) return start(now);
   if (iphone && !act.heard) {
     if (tapOff()) return nudge(TIP);
     nudge(''); waiting = true; ctl();
@@ -702,14 +797,15 @@ function toggle() {
 const canVol = (() => { try { const a = new Audio(); a.volume = .5; return a.volume === .5; } catch { return false; } })();
 let fade = 1, sleepT, volDrag = false;
 const volNow = () => Math.round((S.prefs.mute ? 0 : S.prefs.vol ?? 100) * fade);
-function setVol() { const v = volNow(); for (const d of DECKS) if (d.w && d.ready) try { d.w.setVolume(v); } catch {} const a = $('#aud'); try { a.volume = v / 100; } catch {} }
+function setVol() { const v = volNow(); for (const d of DECKS) if (d.w && d.ready) try { d.w.setVolume(v); } catch {} if (tubeDeck.ready) try { tubeDeck.p.setVolume(v); } catch {} const a = $('#aud'); try { a.volume = v / 100; } catch {} }
 function mixer() {
-  const p = S.prefs, s = S.sleep, left = s?.at ? Math.max(0, s.at - Date.now()) : 0, b = $('#muteB'), v = $('#vol'), z = $('#sleepB');
+  const p = S.prefs, s = S.sleep, left = s?.at ? Math.max(0, s.at - Date.now()) : 0, b = $('#muteB'), v = $('#vol');
   b.innerHTML = ic(p.mute ? 'mute' : 'vol'); b.ariaLabel = p.mute ? 'Sound on' : 'Mute'; b.ariaPressed = !!p.mute; b.hidden = !canVol; b.classList.toggle('off', !!p.mute);
-  if (!volDrag) v.value = p.mute ? 0 : p.vol ?? 100; v.disabled = !canVol; v.title = canVol ? '' : 'On an iPhone only the side buttons set volume';
-  z.innerHTML = ic('moon') + `<span>${s?.at ? (left > 6e4 ? Math.ceil(left / 6e4) + ' min' : 'under a minute') : s?.song ? 'After this song' : 'Sleep'}</span>`; z.ariaLabel = 'Sleep timer' + (s ? ', on' : ''); z.classList.toggle('on', !!s);
+  if (!volDrag) v.value = p.mute ? 0 : p.vol ?? 100; v.disabled = !canVol; v.title = canVol ? '' : 'On an iPhone only the side buttons set volume'; $('#volNote').hidden = canVol;
+  const t = s?.at ? (left > 6e4 ? Math.ceil(left / 6e4) + ' min' : 'under a minute') : s?.song ? 'After this song' : '';
+  for (const z of document.querySelectorAll('[data-a=sleep]')) { z.innerHTML = ic('moon') + (t ? `<span>${t}</span>` : `<span${z.id ? ' class="vh"' : ''}>Sleep</span>`); z.ariaLabel = 'Sleep timer' + (s ? ', on' : ''); z.classList.toggle('on', !!s); }
 }
-const pauseAll = () => { for (const d of DECKS) if (d.w && (d.heard || d.tried)) d.w.pause(); $('#aud').pause(); want = null; waiting = false; playing = false; };
+const pauseAll = () => { for (const d of DECKS) if (d.w && (d.heard || d.tried)) d.w.pause(); tubeDeck.hush(); $('#aud').pause(); want = null; waiting = false; playing = false; };
 function sleepNow() { S.sleep = null; clearTimeout(sleepT); pauseAll(); fade = 1; setVol(); save(); ctl(); live(); toast('Sleep timer: the music has stopped.'); }
 /* Counts down by the clock, not by ticks, so a phone that slows a hidden page down still stops on time. The last 20 seconds fade. */
 function sleepTick() {
@@ -769,71 +865,57 @@ async function addFiles(files) {
 }
 function playFile(id) {
   const m = F.list.find(x => x.id === id), a = $('#aud'); if (!m) return;
-  now = id; setDeck({file:1}); nudge('');
-  $('#fArt').innerHTML = thumb(m); $('#fName').textContent = m.t; $('#fBy').textContent = m.a || 'Your file'; $('#fLen').textContent = clock(m.d);
+  now = id; setDeck({file:1}); nudge(''); prog(0, m.d);
   a.src = F.url[id]; a.play().catch(() => { playing = false; ctl(); });
   if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({title:m.t, artist:m.a, artwork:m.pic ? [{src:m.pic, sizes:'192x192', type:'image/jpeg'}] : []}); for (const [k, f] of [['play', () => a.play()], ['pause', () => a.pause()], ['nexttrack', () => step(1)], ['previoustrack', () => step(-1)]]) try { navigator.mediaSession.setActionHandler(k, f); } catch {} }
   mark();
 }
-{ const a = $('#aud'), sk = $('#fSeek'); let drag = false;
+{ const a = $('#aud');
   a.onplay = () => { playing = true; waiting = false; ctl(); live(); }; a.onpause = () => { if (act?.file) { playing = false; ctl(); live(); } };
   a.onended = () => step(1, true);
-  a.ontimeupdate = () => { if (S.sleep?.at && Date.now() >= S.sleep.at - 20000) sleepTick(); if (!drag && a.duration) { sk.value = a.currentTime / a.duration * 1000; $('#fPos').textContent = clock(a.currentTime); } };
-  sk.oninput = () => { drag = true; $('#fPos').textContent = clock(sk.value / 1000 * (a.duration || 0)); }; sk.onchange = () => { drag = false; if (a.duration) a.currentTime = sk.value / 1000 * a.duration; }; }
+  a.ontimeupdate = () => { if (S.sleep?.at && Date.now() >= S.sleep.at - 20000) sleepTick(); if (act?.file && a.duration) prog(a.currentTime, a.duration); }; }
 
-/* ----------------------------------------------------------- the drawings */
-const burst = (cx, cy, r0, r1, n, seed) => { const r = rng(seed); let p = ''; for (let k = 0; k < n; k++) { const a = 6.2832 * (k + r() * .7) / n, w = .006 + r() * .026, q = r0 * (.92 + r() * r() * 1.1); const P = (R, t) => (cx + R * Math.cos(t)).toFixed(1) + ' ' + (cy + R * Math.sin(t)).toFixed(1); p += `M${P(q, a)}L${P(r1, a - w)}L${P(r1, a + w)}Z`; } return p; };
-const dots = (x0, y0, x1, y1, g, f) => { let p = '', o = 0; for (let y = y0; y < y1; y += g / 2, o ^= 1) for (let x = x0 + (o ? g / 2 : 0); x < x1; x += g) { const r = f(x, y); if (r > .5) p += `M${(x - r).toFixed(1)} ${y}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0-${(2 * r).toFixed(1)} 0`; } return p; };
-const dash = (seed, n) => { const r = rng(seed); let p = ''; for (let i = 0; i < n; i++) { const y = r() * 380 - 70, x = r() * 380 - 90, l = 120 + r() * 330, w = .8 + r() * 3.2; p += `M${x | 0} ${y | 0}l${l | 0} ${-w}v${2 * w}z`; } return p; };
-const star = (cx, cy, ro, ri, n, seed) => { const r = rng(seed); let p = ''; for (let i = 0; i < n * 2; i++) { const a = 3.1416 * i / n - 1.5, R = i % 2 ? ri * (.92 + r() * .16) : ro * (.82 + r() * .36); p += `${i ? 'L' : 'M'}${(cx + R * 1.15 * Math.cos(a)).toFixed(1)} ${(cy + R * Math.sin(a)).toFixed(1)}`; } return p + 'Z'; };
-const drop = (x, y, k, c) => `<path class="${c}" transform="translate(${x} ${y}) scale(${k})" d="M0-52C14-22 29-3 29 17a29 29 0 0 1-58 0C-29-3-14-22 0-52Z"/>`;
-const DRAW = {
-  all: () => `<path class="k" d="${burst(228, 122, 122, 480, 120, 5)}"/><circle class="k" cx="228" cy="122" r="108"/><circle class="w" cx="228" cy="122" r="100"/><circle class="k" cx="228" cy="122" r="93"/>${[45, 135, 225, 315].map(a => `<circle class="w" cx="${228 + 100.500 * Math.cos(a / 57.300)}" cy="${122 + 100.500 * Math.sin(a / 57.300)}" r="4"/>`).join('')}<g class="beat"><circle class="w" cx="228" cy="122" r="79"/><path class="k" d="${dots(148, 42, 310, 204, 10, (x, y) => { const q = Math.hypot(x - 228, y - 122); return q > 74 || q < 34 ? 0 : 2.300 + (x - 228 + y - 122) / 45; })}"/><circle class="k" cx="228" cy="122" r="37"/><circle class="r" cx="228" cy="122" r="30"/><path d="M211 113a20 20 0 0 1 13-11" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`,
-  gym: () => `<g transform="rotate(19 190 104)"><path class="k" d="${dash(11, 30)}"/><path class="k" d="M-90 97h600v14H-90z"/>${[[66, 27, 148], [297, 27, 148]].map(([x, w, h]) => `<rect class="w" x="${x - 5}" y="${104 - h / 2 - 5}" width="${w + 10}" height="${h + 10}" rx="12"/><rect class="k" x="${x}" y="${104 - h / 2}" width="${w}" height="${h}" rx="8"/><path class="wl" style="stroke-width:3" d="M${x + 8} ${104 - h / 2 + 16}v${h * .5}"/>`).join('')}${[[98, 23], [269, 23]].map(([x, w]) => `<rect class="r" x="${x}" y="53" width="${w}" height="102" rx="7" stroke="var(--ink)" stroke-width="5"/>`).join('')}<path class="k" d="M126 86h12v36h-12zM252 86h12v36h-12z"/></g>`,
-  focus: () => `<path class="k" d="M0 0h400v260H0z"/><path class="w" d="M146 84h84l134 176H78z"/><path class="k" d="${dots(80, 88, 372, 262, 11, (x, y) => { const e = Math.min(x - (146 - (y - 84) * .387), 230 + (y - 84) * .762 - x); return e < 6 || e > 34 ? 0 : 3.200 - e / 13; })}"/><path class="wl" d="M188 30V-9"/><path class="r" d="M160 26h56l30 60H130z" stroke="var(--paper)" stroke-width="5" stroke-linejoin="round"/><g transform="rotate(-9 270 200)"><path class="w" d="M222 138h98v140h-98z" stroke="var(--ink)" stroke-width="5"/><path class="kl" style="stroke-width:4" d="M236 158h40M236 176h70M236 194h70M236 212h70M236 230h70M290 158h16"/></g>`,
-  reset: () => `<path class="r" d="M0 0h400v260H0z"/><path class="k" d="${burst(206, 98, 112, 480, 78, 23)}"/><path class="w" d="${star(206, 98, 108, 70, 13, 9)}" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><path class="k" d="M222 22 158 108h38l-20 74 76-98h-42l30-62z"/>`,
-  morning: () => `<path class="k" d="${dots(0, 0, 404, 205, 13, (x, y) => 4.900 - y / 34)}"/><circle class="w" cx="200" cy="96" r="67"/><circle class="r" cx="200" cy="96" r="58"/><path class="w" d="M0 196 64 126l50 44 66-62 40 40 72-74 60 70 60-22v138H0Z"/><path class="k" d="M0 205 64 136l50 44 66-62 40 40 72-74 60 70 60-22v128H0Z"/><path class="w" d="m292 84-30 33 14-4 9 16 13-15 12 12 5-18ZM180 118l-22 21 12-1 7 10 9-8 13 0ZM64 136l-20 22 11-2 6 9 9-8 11 3Z"/>`,
-  daily: () => { const r = rng(4); let p = ''; for (let i = 0; i < 46; i++) { const x = r() * 420 - 10 | 0, y = r() * 230 - 40 | 0, l = 26 + r() * 70 | 0; p += `M${x} ${y}l-1.600 ${l}h3.200z`; } return `<path class="k" d="${p}"/>${[96, 62, 30].map((q, i) => `<ellipse cx="262" cy="212" rx="${q}" ry="${q * .26}" class="kl" style="fill:${i ? 'none' : 'var(--paper)'}"/>`).join('')}<g stroke="var(--paper)" stroke-width="7" paint-order="stroke">${drop(196, 82, 1.300, 'r')}${drop(112, 52, .640, 'k')}${drop(286, 130, .620, 'k')}${drop(262, 34, .420, 'k')}</g><path d="M179 98a21 21 0 0 0 12 19" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`; },
-  weekly: () => `<path class="k" d="${dots(0, 0, 404, 200, 13, (x, y) => 1 + y / 46)}"/><path class="w" d="M-6 196C60 178 104 136 142 86c34-44 88-66 138-46-32 4-52 26-50 56 4 46 70 70 176 66v104H-6Z" stroke="var(--paper)" stroke-width="18" stroke-linejoin="round"/><path class="r" d="M-6 196C60 178 104 136 142 86c34-44 88-66 138-46-32 4-52 26-50 56 4 46 70 70 176 66v104H-6Z" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><path fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" d="M22 214c66-22 108-62 144-108 22-28 48-42 74-46M92 226c50-22 78-56 104-96M268 214c40 10 80 12 120 8M208 188c18 20 44 36 74 46"/><g class="w" stroke="var(--ink)" stroke-width="5"><circle cx="290" cy="34" r="13"/><circle cx="314" cy="56" r="9"/><circle cx="292" cy="66" r="6"/><circle cx="332" cy="32" r="6"/></g>`,
-  tape: () => `<path class="k" d="${burst(226, 104, 150, 480, 104, 41)}"/><g transform="rotate(-7 226 104)"><rect class="w" x="92" y="18" width="268" height="172" rx="16"/><rect class="k" x="98" y="24" width="256" height="160" rx="11"/><rect class="w" x="113" y="38" width="226" height="98" rx="5"/><path class="r" d="M113 112h226v19a5 5 0 0 1-5 5H118a5 5 0 0 1-5-5z"/><path class="k" d="${dots(120, 44, 338, 60, 8, (x, y) => 2.900 - (y - 44) / 9)}"/><rect class="k" x="152" y="66" width="148" height="50" rx="25"/><g class="beat"><circle class="w" cx="178" cy="91" r="18"/><path class="k" d="M178 73v9M178 100v9M160 91h9M187 91h9M165.300 78.300l6.300 6.300M184.400 97.400l6.300 6.300M190.700 78.300l-6.300 6.300M171.600 97.400l-6.300 6.300" stroke="var(--ink)" stroke-width="5"/><circle class="r" cx="178" cy="91" r="6"/></g><g class="beat"><circle class="w" cx="274" cy="91" r="18"/><path class="k" d="M274 73v9M274 100v9M256 91h9M283 91h9M261.300 78.300l6.300 6.300M280.400 97.400l6.300 6.300M286.700 78.300l-6.300 6.300M267.600 97.400l-6.300 6.300" stroke="var(--ink)" stroke-width="5"/><circle class="r" cx="274" cy="91" r="6"/></g><rect class="w" x="208" y="79" width="36" height="24" rx="3"/><path class="w" d="m150 184 10-34h132l10 34z"/><circle class="k" cx="180" cy="169" r="6"/><circle class="k" cx="272" cy="169" r="6"/><circle class="k" cx="226" cy="165" r="4"/></g>`,
-  here: () => `<path class="r" d="M0 0h400v260H0z"/><path class="k" d="${burst(152, 94, 92, 480, 74, 61)}"/><path class="w" d="${star(152, 94, 88, 60, 13, 19)}" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><path class="k" d="M131 60v68l58-34z" stroke="var(--ink)" stroke-width="9" stroke-linejoin="round"/>`,
-  lock: () => `<path class="k" d="${dots(0, 0, 404, 262, 13, (x, y) => 5 - Math.hypot(x - 236, y - 96) / 46)}"/><path fill="none" stroke="var(--paper)" stroke-width="40" d="M196 92V62a40 40 0 0 1 80 0v30"/><path fill="none" stroke="var(--ink)" stroke-width="20" d="M196 98V62a40 40 0 0 1 80 0v36"/><rect class="w" x="163" y="80" width="146" height="112" rx="15"/><rect class="k" x="171" y="88" width="130" height="96" rx="9"/><path class="r" d="M236 108a17 17 0 0 1 9 31l6 26h-30l6-26a17 17 0 0 1 9-31z"/><path class="wl" style="stroke-width:5" d="M184 100v34"/>`};
-const drawn = {}; const art = id => `<svg class="art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${drawn[id] ??= DRAW[id]()}</svg>`;
+/* -------------------------------------------------------------- the signs */
+/* Each place has one brush character: like, power, focus, rise, morning, sleep, day, week, sound, key. It glows in the tile's
+   own colour while that tile is the one playing. wall: the newest covers behind the big tile. */
+const KANJI = {all:'\u597d', gym:'\u529b', focus:'\u5ff5', reset:'\u8d77', morning:'\u671d', sleep:'\u7720', daily:'\u65e5', weekly:'\u9031', 'sp:liked':'\u597d', 'sp:full':'\u97f3', 'sp:rest':'\u9375'};
+const sign = id => KANJI[id] ? `<span class="k" aria-hidden="true">${KANJI[id]}</span>` : '';
+const wall = ids => { const g = []; for (const i of ids) { const x = song(i)?.g; if (x && !g.includes(x)) g.push(x); if (g.length === 8) break; } return g.length < 8 || sample ? '' : `<span class="wall" aria-hidden="true">${g.map(x => `<img src="https://${esc(x)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}</span>`; };
 
 /* -------------------------------------------------------------- screens */
 let V = {tab:'home', set:null, q:'', chip:'all'}, shown = [], upTo = 0;
-const ART = {'sp:liked':'tape', 'sp:full':'here', 'sp:rest':'lock'};
-const NAMES = {'sp:liked':'Liked songs', 'sp:full':'Plays here', 'sp:rest':'Spotify only', get all() { return S.likes.length ? 'Liked songs' : 'All songs'; }, daily:'Daily', weekly:'Weekly', gym:'Gym', focus:'Focus', reset:'Reset', morning:'Morning'};
+const NAMES = {'sp:liked':'Liked songs', 'sp:full':'Plays here', 'sp:rest':'Spotify only', get all() { return S.likes.length ? 'Liked songs' : 'All songs'; }, daily:'Daily', weekly:'Weekly', gym:'Gym', focus:'Focus', reset:'Reset', morning:'Morning', sleep:'Sleep'};
 const spList = id => P?.lists.find(l => 'sp:' + l.id === id);
-const idsOf = id => id === 'sp:liked' ? P?.liked || [] : id === 'sp:full' ? spAll().filter(whole) : id === 'sp:rest' ? spRest() : id.startsWith('sp:') ? spList(id)?.ids || [] : id === 'all' ? allIds() : id === 'daily' || id === 'weekly' ? (S[id]?.ids || []).filter(i => S.songs[i]) : id.startsWith('list:') ? (S.lists.find(l => l.key === id.slice(5))?.ids || []).filter(i => S.songs[i]) : (S.modes[id] || []).filter(i => S.songs[i]);
+const idsOf = id => id === 'sp:liked' ? P?.liked || [] : id === 'sp:full' ? spAll().filter(here) : id === 'sp:rest' ? spRest() : id.startsWith('sp:') ? spList(id)?.ids || [] : id === 'all' ? allIds() : id === 'daily' || id === 'weekly' ? (S[id]?.ids || []).filter(i => S.songs[i]) : id.startsWith('list:') ? (S.lists.find(l => l.key === id.slice(5))?.ids || []).filter(i => S.songs[i]) : (S.modes[id] || []).filter(song);
 const keyOf = id => id?.startsWith('list:') ? id.slice(5) : id === 'weekly' ? S.weekly?.src || '' : '';
 const nameOf = id => NAMES[id] || (id.startsWith('sp:') ? spList(id) : S.lists.find(l => l.key === id.slice(5)))?.name || '';
 const thumb = s => `<em>${esc((plain(s.t).match(/[\p{L}\p{N}]/u) || ['♪'])[0].toUpperCase())}</em>` + (s.pic ? `<img src="${esc(s.pic)}" alt="">` : s.g && !sample ? `<img src="https://${esc(s.g)}" alt="" loading="lazy" onerror="this.remove()">` : '');
 const facts = s => [s.a, s.f && 'free download', s.ad && 'ad-supported', s.y === 'S' && '30-second preview', s.y === 'B' && 'blocked here'].filter(Boolean).join(', ');
 const ago = c => { const d = Math.round((new Date() - new Date(c + 'T12:00')) / 864e5); return d < 1 ? 'today' : d === 1 ? 'yesterday' : d < 60 ? d + ' days ago' : d < 700 ? Math.round(d / 30) + ' months ago' : Math.round(d / 365) + ' years ago'; };
-const row = (id, dated) => { const s = song(id), p = spot(id), t = p ? whole(id) : id; return `<li data-id="${id}"${p && t ? ` data-t="${t}"` : ''} class="${t && t === now ? 'on' : ''}"><button class="s" data-a="play"><span class="th">${thumb(s)}</span><span class="tx"><b>${esc(s.t)}</b><span>${esc(p ? s.a : facts(s))}${dated && s.c ? ', ' + ago(s.c) : ''}</span></span><span class="du">${p && !t ? `<span class="vh">opens in Spotify,</span>${ic('out')}` : ''}${clock(s.d)}</span></button><button class="sq" data-a="song" aria-label="Options for ${esc(s.t)}">${ic('plus')}</button></li>`; };
+const row = (id, dated) => { const s = song(id), p = spot(id), t = p ? whole(id) : id, v = p && !t && tube(id); return `<li data-id="${id}"${p && t ? ` data-t="${t}"` : ''} class="${now && (t || (v && id)) === now ? 'on' : ''}${p && !t && !v ? ' away' : ''}"><button class="s" data-a="play"><span class="th">${thumb(s)}</span><span class="tx"><b>${esc(s.t)}</b><span>${esc(p ? s.a + (v ? ', YouTube' : '') : facts(s))}${dated && s.c ? ', ' + ago(s.c) : ''}</span></span><span class="du">${p && !t && !v ? `<span class="vh">not here yet,</span>${ic('out')}` : ''}${clock(s.d)}</span></button><button class="sq" data-a="song" aria-label="Options for ${esc(s.t)}">${ic('plus')}</button></li>`; };
 let last = ''; const list = (ids, dated) => { const k = V.tab + V.set + V.q + V.chip; upTo = Math.min(Math.max(60, k === last ? upTo : 0), ids.length); last = k; shown = ids; return `<ul class="list" data-dated="${dated ? 1 : ''}">${ids.slice(0, upTo).map(i => row(i, dated)).join('')}</ul><div id="more"></div>`; };
 
-const panel = (id, cls, sub) => { const on = Q.from === id && playing, n = id === 'sp:rest' ? 0 : id === 'sp:liked' ? P.liked.some(whole) : idsOf(id).length; return `<div class="p ${cls}${on ? ' live' : ''}" data-p="${id}">${art(ART[id] || id)}<button class="open" data-a="open" data-v="${id}"><span class="cap"><b>${NAMES[id]}</b><span>${esc(sub)}</span></span></button>${n ? `<button class="go${on ? ' on' : ''}" data-a="go" data-v="${id}" aria-label="${on ? 'Pause' : 'Play'} ${NAMES[id]}">${ic(on ? 'pause' : 'play', 0)}</button>` : ''}</div>`; };
+const panel = (id, cls, sub, more = '') => { const on = Q.from === id && playing; return `<div class="p ${cls}${on ? ' live' : ''}" data-p="${id}">${more}${sign(id)}<button class="go" data-a="go" data-v="${id}" aria-label="${on ? 'Pause' : 'Play'} ${NAMES[id]}"><b>${NAMES[id]}</b><span>${esc(sub)}</span><i class="pp">${ic(on ? 'pause' : 'play', 0)}</i></button><button class="open sq" data-a="open" data-v="${id}" aria-label="Open ${NAMES[id]}">${ic('songs')}</button></div>`; };
 const sources = () => P ? `<div><div class="src" role="group" aria-label="Which library">${[['sc', 'SoundCloud'], ['sp', 'Spotify']].map(([k, t]) => `<button data-a="src" data-v="${k}" aria-pressed="${src() === k}"><span>${t}</span></button>`).join('')}</div></div>` : '';
 function spHome() {
-  const all = spAll(), full = all.filter(whole).length, f = P.liked.filter(whole).length;
-  return `${sources()}<div class="page sp">${panel('sp:liked', 'big', `${many(P.liked.length, 'song')}, ${num(f)} play here`)}<div class="row a">${panel('sp:full', 'L', many(full, 'song'))}${panel('sp:rest', 'R', many(all.length - full, 'song'))}</div></div>${spLists()}`;
+  const all = spAll(), full = all.filter(here).length, f = P.liked.filter(here).length;
+  return `${sources()}<div class="page sp">${panel('sp:liked', 'big', `${many(P.liked.length, 'song')}, ${num(f)} play here`, wall(P.liked))}<div class="row a">${panel('sp:full', 'L', many(full, 'song'))}${panel('sp:rest', 'R', many(all.length - full, 'song'))}</div></div>${spLists()}`;
 }
-const spSub = l => { const n = l.ids.length, f = l.ids.filter(whole).length; return [many(n, 'song'), f === n ? 'all here' : f ? `${num(f)} play here` : 'opens in Spotify', !l.own && l.by].filter(Boolean).join(', '); };
+const spSub = l => { const n = l.ids.length, f = l.ids.filter(here).length; return [many(n, 'song'), f === n ? 'all here' : f ? `${num(f)} play here` : 'none here yet', !l.own && l.by].filter(Boolean).join(', '); };
 const spRow = l => `<li><button class="s" data-a="open" data-v="sp:${esc(l.id)}"><span class="th">${thumb({t:l.name, g:P.songs[l.ids[0]]?.g})}</span><span class="tx"><b>${esc(l.name)}</b><span>${esc(spSub(l))}</span></span></button></li>`;
 function spLists() {                    // the ones he opened last, then his own, then those with most songs that play here
-  const u = S.used || {}, n = new Map(P.lists.map(l => [l, l.ids.filter(whole).length])), all = [...P.lists].sort((a, b) => (u[b.id] || 0) - (u[a.id] || 0) || !!b.own - !!a.own || n.get(b) - n.get(a) || a.name.localeCompare(b.name)); if (!all.length) return '';
+  const u = S.used || {}, n = new Map(P.lists.map(l => [l, l.ids.filter(here).length])), all = [...P.lists].sort((a, b) => (u[b.id] || 0) - (u[a.id] || 0) || !!b.own - !!a.own || n.get(b) - n.get(a) || a.name.localeCompare(b.name)); if (!all.length) return '';
   const some = V.more || all.length < 13 ? all : all.slice(0, 10);
   return `<section class="sec"><h2>${num(all.length)} playlists</h2><ul class="list">${some.map(spRow).join('')}</ul>${some.length < all.length ? `<div class="acts"><button class="b" data-a="more">Show all ${num(all.length)}</button></div>` : ''}</section>`;
 }
 function home() {
   if (src() === 'sp') return spHome();
-  const n = allIds().length; if (packing && !n) return `<div class="p poster">${art('all')}</div><div class="form"><h1>Opening your library</h1><p>All your songs, in a few seconds.</p></div>`;
+  const n = allIds().length; if (packing && !n) return `<div class="p poster">${sign('sp:full')}</div><div class="form"><h1>Opening your library</h1><p>All your songs, in a few seconds.</p></div>`;
   if (!n || job && !job.open) return first();
   const m = id => { const k = idsOf(id).length; return k ? many(k, 'song') : 'Tap to fill'; };
   const d = S.daily?.key === dayKey() ? many(idsOf('daily').length, 'song') : 'New uploads', w = S.weekly?.key === weekKey() ? many(idsOf('weekly').length, 'song') : 'Songs to find';
-  return `${sample ? `<p class="note"><b>Preview with made-up songs.</b> Claude blocks SoundCloud's player. Real songs play at <a href="https://jgeorge5-jpg.github.io/surge/" target="_blank" rel="noopener">Surge's own address</a>. Files you add play here too.</p>` : ''}${sources()}${job ? `<p class="note">Bringing your likes over: <b id="jobN">${num(job.n)}</b> so far. You can already play them.</p>` : ''}<div class="page">${panel('all', 'big', many(n, 'song') + (S.me ? ` from ${S.me.name}` : ''))}<div class="row a">${panel('daily', 'L', d)}${panel('weekly', 'R', w)}</div><div class="row z">${panel('gym', 'L2', m('gym'))}${panel('focus', 'R2', m('focus'))}</div><div class="row a">${panel('reset', 'L', m('reset'))}${panel('morning', 'R', m('morning'))}</div></div>${playlists()}`;
+  const nap = S.prefs.nap || 30, z = idsOf('sleep').length;
+  return `${sample ? `<p class="note"><b>Preview with made-up songs.</b> Claude blocks SoundCloud's player. Real songs play at <a href="https://jgeorge5-jpg.github.io/surge/" target="_blank" rel="noopener">Surge's own address</a>. Files you add play here too.</p>` : ''}${sources()}${job ? `<p class="note">Bringing your likes over: <b id="jobN">${num(job.n)}</b> so far. You can already play them.</p>` : ''}<div class="page">${panel('all', 'big', many(n, 'song') + (S.me ? ` from ${S.me.name}` : ''), wall(S.likes))}<div class="row z">${panel('gym', 'L2', m('gym'))}${panel('focus', 'R2', m('focus'))}</div><div class="row z">${panel('reset', 'L2', m('reset'))}${panel('morning', 'R2', m('morning'))}</div>${panel('sleep', 'wide', z ? `${many(z, 'song')}. Stops after ${nap} minutes.` : 'Tap to fill')}<div class="row a">${panel('daily', 'L', d)}${panel('weekly', 'R', w)}</div></div>${playlists()}`;
 }
 const plRow = l => `<li><button class="s" data-a="open" data-v="list:${esc(l.key)}"><span class="th">${thumb({t:l.name, g:S.songs[l.ids[0]]?.g})}</span><span class="tx"><b>${esc(l.name)}</b><span data-l="${esc(l.key)}">${esc(plSub(l))}</span></span></button></li>`;
 function playlists() {                  // the ones he plays rise to the top
@@ -843,22 +925,23 @@ function playlists() {                  // the ones he plays rise to the top
 }
 function first() {
   if (job) return `<div class="form" style="padding-top:8px"><h1>Bringing your songs over</h1><p class="count" id="jobN" aria-live="off">${num(job.n)}</p><p class="last" id="jobL">${esc(job.last)}</p><p class="small">You can play as soon as the first ones are here.</p>${loose ? `<p class="note">You can add Surge to your Home Screen now: Share, then Add to Home Screen. The icon keeps its own copy and brings everything over by itself.</p>` : ''}</div>`;
-  return `<div class="p poster">${art('all')}</div><div class="form"><h1>Bring your songs over</h1><p>Paste your SoundCloud profile link. Every song you've liked shows up here, and new likes follow each time you open Surge.</p>${linkForm()}<p class="small">In the SoundCloud app: open your profile, tap the three dots, then copy the link. A playlist link works too.</p><p class="small">Songs play through SoundCloud's own player. A few can open with an ad if the uploader turned ads on. Files you add yourself never do.</p>${loose ? `<p class="small">On a phone, put Surge on your Home Screen first: Share, then Add to Home Screen. Open it from there, because the icon keeps its own copy of your songs.</p>` : ''}<button class="b" data-a="tab" data-v="files">Use my own audio files</button></div>`;
+  return `<div class="p poster">${sign('sp:full')}</div><div class="form"><h1>Bring your songs over</h1><p>Paste your SoundCloud profile link. Every song you've liked shows up here, and new likes follow each time you open Surge.</p>${linkForm()}<p class="small">In the SoundCloud app: open your profile, tap the three dots, then copy the link. A playlist link works too.</p><p class="small">Songs play through SoundCloud's own player. A few can open with an ad if the uploader turned ads on. Files you add yourself never do.</p>${loose ? `<p class="small">On a phone, put Surge on your Home Screen first: Share, then Add to Home Screen. Open it from there, because the icon keeps its own copy of your songs.</p>` : ''}<button class="b" data-a="tab" data-v="files">Use my own audio files</button></div>`;
 }
 const loose = matchMedia('(pointer:coarse)').matches && !matchMedia('(display-mode:standalone)').matches && !navigator.standalone && !/claude/.test(location.hostname);
 const linkForm = () => `<form data-f="bring"><label for="link">SoundCloud link</label><input type="text" id="link" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://on.soundcloud.com/..." value="${esc(slip?.text || '')}">${slip ? `<p role="alert" class="note" style="margin:0">${esc(slip.err)}</p>` : ''}<button class="b red">Bring them over</button></form>`;
 
 function spPage(id) {
-  const ids = idsOf(id), full = ids.filter(whole).length, l = spList(id), to = id === 'sp:liked' ? 'collection/tracks' : l && 'playlist/' + l.id;
-  const about = id === 'sp:full' ? `${many(ids.length, 'song')} from your Spotify that are in your SoundCloud library too. They play in full, without Spotify.` : id === 'sp:rest' ? `${many(ids.length, 'song')} that ${ids.length === 1 ? 'is' : 'are'} not in your SoundCloud library yet. Tap one to open it in Spotify.`
-    : `${many(ids.length, 'song')}${l && !l.own ? ' by ' + l.by : ''}. ${full === ids.length ? 'All of them play here.' : `${full ? `${num(full)} ${full === 1 ? 'plays' : 'play'} here in full, the rest open` : 'They open'} in Spotify.`}${id === 'sp:liked' && P.gone ? ` ${num(P.gone)} more are no longer on Spotify.` : ''}`;
+  const ids = idsOf(id), full = ids.filter(here).length, tubed = ids.filter(i => !whole(i) && tube(i)).length, l = spList(id), to = id === 'sp:liked' ? 'collection/tracks' : l && 'playlist/' + l.id;
+  const via = tubed ? ` ${tubed === full ? (full === 1 ? 'It plays' : 'They play') : num(tubed) + (tubed === 1 ? ' plays' : ' play')} through YouTube's player.` : '';
+  const about = id === 'sp:full' ? `${many(ids.length, 'song')} from your Spotify that play here in full, without Spotify.${via}` : id === 'sp:rest' ? `${many(ids.length, 'song')} that ${ids.length === 1 ? 'is' : 'are'} not matched yet. Tap one to find it on YouTube or SoundCloud.`
+    : `${many(ids.length, 'song')}${l && !l.own ? ' by ' + l.by : ''}. ${full === ids.length ? 'All of them play here.' : full ? `${num(full)} ${full === 1 ? 'plays' : 'play'} here in full. Tap any other one to find it.` : 'None are matched yet. Tap one to find it.'}${via}${id === 'sp:liked' && P.gone ? ` ${num(P.gone)} more are no longer on Spotify.` : ''}`;
   const acts = [full && id !== 'sp:rest' && `<button class="b red" data-a="playall">${ic('play', 0)}Play</button><button class="b" data-a="shufall">${ic('shuffle')}Shuffle</button>`, to && `<a class="b" href="https://open.spotify.com/${to}" target="_blank" rel="noopener">Open in Spotify</a>`].filter(Boolean).join('');
-  return `<div class="head">${ART[id] ? `<div class="p banner">${art(ART[id])}</div>` : ''}<h1>${esc(nameOf(id))}</h1><p>${esc(about)}</p>${acts ? `<div class="acts">${acts}</div>` : ''}</div>${list(ids)}`;
+  return `<div class="head">${sign(id)}<h1>${esc(nameOf(id))}</h1><p>${esc(about)}</p>${acts ? `<div class="acts">${acts}</div>` : ''}</div>${list(ids)}`;
 }
 function setPage(id) {
   if (id.startsWith('sp:')) return P ? spPage(id) : '';
   const ids = idsOf(id), mode = MODES.find(m => m.id === id), fresh = id === 'daily' || id === 'weekly', own = S.lists.find(l => l.as === id), pl = id.startsWith('list:') && S.lists.find(l => l.key === id.slice(5));
-  const cls = 'p banner', acts = ids.length ? `<div class="acts"><button class="b red" data-a="playall">${ic('play', 0)}Play</button><button class="b" data-a="shufall">${ic('shuffle')}Shuffle</button>${mode ? `<button class="b" data-a="clear">Clear list</button>` : ''}${id === 'weekly' && !sample ? `<button class="b" data-a="other">Another artist</button>` : ''}${pl ? `<button class="b" data-a="unlist">Remove</button>` : ''}</div>` : pl && pl.at ? `<div class="acts"><button class="b" data-a="unlist">Remove</button></div>` : '';
+  const acts = ids.length ? `<div class="acts"><button class="b red" data-a="playall">${ic('play', 0)}Play</button><button class="b" data-a="shufall">${ic('shuffle')}Shuffle</button>${mode ? `<button class="b" data-a="clear">Clear list</button>` : ''}${id === 'weekly' && !sample ? `<button class="b" data-a="other">Another artist</button>` : ''}${pl ? `<button class="b" data-a="unlist">Remove</button>` : ''}</div>` : pl && pl.at ? `<div class="acts"><button class="b" data-a="unlist">Remove</button></div>` : '';
   let body = '';
   if (fresh) {
     const stale = S[id]?.key !== (id === 'daily' ? dayKey() : weekKey());
@@ -870,52 +953,66 @@ function setPage(id) {
     const nm = id === 'daily' ? 'Daily Drops' : 'Weekly Wave';
     body += `<section class="sec"><h2>SoundCloud's own ${nm}</h2>${own ? `<p>${many(own.ids.length, 'song')} from your saved copy.</p><div class="acts"><button class="b" data-a="open" data-v="list:${esc(own.key)}">Open it</button></div>` : ''}<p class="small">SoundCloud only shows ${nm} to you, signed in, so Surge can't read it. Save it there as a playlist of your own and paste that playlist's link to play it here.</p><form data-f="own" class="form"><label for="own">Link to your copy</label><input type="text" id="own" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://on.soundcloud.com/..."><div class="acts"><button class="b">Add it</button><a class="b" href="https://soundcloud.com/discover" target="_blank" rel="noopener">Open SoundCloud</a></div></form></section>`;
   } else if (mode) {
-    body = `<form data-f="fill" class="form" style="margin-block:4px 10px"><label for="word">Add ${S.likes.length ? 'liked ' : ''}songs whose title or uploader has any of these</label><input type="text" id="word" autocapitalize="off" value="${esc(V.word ?? mode.word)}"><div class="acts"><button class="b${ids.length ? '' : ' red'}" id="fillB"></button></div></form>${list(ids)}`;
+    body = (id === 'sleep' ? `<p class="small" style="margin-bottom:10px">Tapping Sleep on the home page plays these and stops the music after ${S.prefs.nap || 30} minutes. The moon at the top changes the time.</p>` : '') + `<form data-f="fill" class="form" style="margin-block:4px 10px"><label for="word">Add ${S.likes.length ? 'liked ' : ''}songs whose title or uploader has any of these</label><input type="text" id="word" autocapitalize="off" value="${esc(V.word ?? mode.word)}"><div class="acts"><button class="b${ids.length ? '' : ' red'}" id="fillB"></button></div></form>${list(ids)}`;
   } else {
     if (pl && sc === 'on' && !busy.has(pl.key) && !(failed[pl.key] > 1) && Date.now() - pl.at > 432e5) setTimeout(() => readList(pl));
     body = pl && !pl.at ? `<p class="note">${sc === 'off' ? "SoundCloud can't be reached, so this playlist can't come over yet." : failed[pl.key] > 1 && !busy.has(pl.key) ? 'SoundCloud would not open this playlist outside its own app.' : 'Bringing this playlist over…'}</p>` : list(ids);
   }
-  const clips = ids.filter(i => S.songs[i].y === 'S').length, size = !ids.length ? pl && !pl.at ? '' : 'No songs yet.' : many(ids.length, 'song') + (clips && clips < ids.length ? `. ${clips === 1 ? '1 is a 30-second preview' : num(clips) + ' are 30-second previews'} without SoundCloud Go+, so Play skips ${clips === 1 ? 'it' : 'them'}.` : clips ? '. All of them are 30-second previews without SoundCloud Go+.' : '');
+  const clips = ids.filter(i => S.songs[i]?.y === 'S').length, size = !ids.length ? pl && !pl.at ? '' : 'No songs yet.' : many(ids.length, 'song') + (clips && clips < ids.length ? `. ${clips === 1 ? '1 is a 30-second preview' : num(clips) + ' are 30-second previews'} without SoundCloud Go+, so Play skips ${clips === 1 ? 'it' : 'them'}.` : clips ? '. All of them are 30-second previews without SoundCloud Go+.' : '');
   const about = {daily:'New uploads from artists in your likes. Changes every day.' + (iphone ? ' On an iPhone each of these takes a second tap on play, because each one is its own SoundCloud page.' : ''), weekly:S.weekly?.by ? `Songs ${S.weekly.by} has liked and you haven't. Changes on Mondays.` : 'Songs that an artist you like has liked. Changes on Mondays.'}[id];
-  return `<div class="head">${NAMES[id] ? `<div class="${cls}">${art(id)}</div>` : ''}<h1>${esc(nameOf(id))}</h1>${about ? `<p>${esc(about)}</p>` : `<p>${size}</p>`}${acts}</div>${body}`;
+  return `<div class="head">${sign(id)}<h1>${esc(nameOf(id))}</h1>${about ? `<p>${esc(about)}</p>` : `<p>${size}</p>`}${acts}</div>${body}`;
 }
 /* Liked songs that have any of these words, split by commas. A word counts where it starts, so tren does not find strength. */
-const hits = w => { const ws = plain(w).split(/[,;]+/).map(x => x.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).filter(Boolean); if (!ws.length) return []; const has = new RegExp(`(?:^|[^\\p{L}\\p{N}])(?:${ws.join('|')})`, 'u'); return allIds().filter(i => has.test(flat(S.songs[i]))); };
+const hits = (w, wide) => { const ws = plain(w).split(/[,;]+/).map(x => x.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).filter(Boolean); if (!ws.length) return []; const has = new RegExp(`(?:^|[^\\p{L}\\p{N}])(?:${ws.join('|')})`, 'u'); return (wide ? library() : allIds()).filter(i => has.test(flat(S.songs[i]))); };
 const fillLabel = () => { const b = $('#fillB'); if (!b) return; const have = new Set(S.modes[V.set]), n = hits($('#word').value).filter(i => !have.has(i)).length; b.textContent = n ? `Add ${many(n, 'song')}` : 'No new matches'; b.disabled = !n; };
 
 const CHIPS = [['all', 'All'], ['sp', 'Spotify'], ['top', 'Most played'], ['free', 'Free download'], ['noad', 'Not ad-supported'], ['long', 'Long mixes']];
 const words = () => plain(V.q).split(/\s+/).filter(Boolean);
-const found = () => { const w = words(); let ids = V.chip === 'sp' ? spAll() : w.length || V.chip === 'free' || V.chip === 'top' ? library() : allIds(); if (w.length && V.chip === 'all' && P) ids = [...ids, ...spRest()];
+const found = () => { const w = words(); let ids = V.chip === 'sp' ? spAll() : w.length || V.chip === 'free' || V.chip === 'top' ? library() : allIds(); if (w.length && V.chip === 'all' && P) ids = [...ids, ...spAll().filter(i => !whole(i))];
   if (V.chip === 'top') ids = ids.filter(i => S.plays[i]).sort((a, b) => S.plays[b].n - S.plays[a].n); if (V.chip === 'free') ids = ids.filter(i => S.songs[i].f); if (V.chip === 'noad') ids = ids.filter(i => !S.songs[i].ad); if (V.chip === 'long') ids = ids.filter(i => S.songs[i].d >= 1200);
   return w.length ? ids.filter(i => { const t = flat(song(i)); return w.every(x => t.includes(x)); }) : ids; };
 const results = () => { const ids = found(), w = words(), hit = l => { const t = plain(l.name); return w.every(x => t.includes(x)); }, pl = [...(w.length && V.chip === 'all' ? S.lists.filter(l => !l.sp && hit(l)).slice(0, 6).map(plRow) : []), ...(w.length && P && (V.chip === 'all' || V.chip === 'sp') ? P.lists.filter(hit).slice(0, 6).map(spRow) : [])]; return (pl.length ? `<ul class="list">${pl.join('')}</ul>` : '') + (ids.length ? list(ids) : pl.length ? '' : `<p style="padding:14px 0">${V.chip === 'top' && !V.q ? 'Play a few songs and they rank here.' : 'No song here matches.'}</p>`) + (V.q.trim() ? `<p style="padding-top:12px"><a href="https://soundcloud.com/search?q=${encodeURIComponent(V.q.trim())}" target="_blank" rel="noopener">Look for "${esc(V.q.trim())}" on SoundCloud</a></p>` : ''); };
-const songs = () => allIds().length ? `<div class="find"><label><span hidden>Search your songs</span>${ic('find')}<input type="search" id="q" aria-label="Search your songs" placeholder="Search ${many(library().length + spRest().length, 'song')}" value="${esc(V.q)}" autocapitalize="off" autocorrect="off"></label><div class="chips">${CHIPS.filter(c => c[0] !== 'sp' || P).map(([k, t]) => `<button data-a="chip" data-v="${k}" aria-pressed="${V.chip === k}">${t}</button>`).join('')}</div></div><div id="res">${results()}</div>` : first();
+const songs = () => allIds().length ? `<div class="find"><label><span hidden>Search your songs</span>${ic('find')}<input type="search" id="q" aria-label="Search your songs" placeholder="Search ${many(library().length + spAll().filter(i => !whole(i)).length, 'song')}" value="${esc(V.q)}" autocapitalize="off" autocorrect="off"></label><div class="chips">${CHIPS.filter(c => c[0] !== 'sp' || P).map(([k, t]) => `<button data-a="chip" data-v="${k}" aria-pressed="${V.chip === k}">${t}</button>`).join('')}</div></div><div id="res">${results()}</div>` : first();
 const files = () => `<div class="head"><h1>Your own files</h1><p>No ads, and they play without a signal. Pick them from Google Drive, iCloud or this device.</p><div class="acts"><button class="b red" data-a="pick">${ic('plus')}Add files</button>${F.list.length ? `<button class="b" data-a="fplay">${ic('shuffle')}Shuffle</button>` : ''}</div></div>${F.list.length ? `<ul class="list">${F.list.map(m => `<li data-id="${m.id}" class="${m.id === now ? 'on' : ''}"><button class="s" data-a="file"><span class="th">${thumb(m)}</span><span class="tx"><b>${esc(m.t)}</b><span>${esc(m.a || 'Your file')}</span></span><span class="du">${clock(m.d)}</span></button><button class="sq" data-a="unfile" aria-label="Remove ${esc(m.t)}">${ic('x')}</button></li>`).join('')}</ul>` : ''}<section class="sec"><h2>Where to get files</h2><p>${(n => n ? `${many(n, 'of your songs')}`.replace(/ss$/, 's') + ` ${n === 1 ? 'is a' : 'are'} free download${n === 1 ? '' : 's'} on SoundCloud.` : 'Some uploaders allow free downloads on SoundCloud.')(library().filter(i => S.songs[i].f).length)} Open one on a computer, signed in, and download it there. SoundCloud's phone app can't. Save it to Google Drive, then add it here.</p><div class="acts"><button class="b" data-a="free">Show free downloads</button></div></section>`;
 
 /* -------------------------------------------------------------- painting */
+let full = false;
 function paint() {
   const sub = V.tab === 'home' && V.set;
   document.body.classList.toggle('first', !allIds().length && !F.list.length && !job);
-  $('#top').innerHTML = (sub ? `<button class="sq" data-a="back" aria-label="Back" style="margin-left:-12px">${ic('back')}</button>` : '') + `<b>${sub ? '' : 'Surge'}</b><button class="b" data-a="add">Add music</button><button class="sq" data-a="settings" aria-label="Settings">${ic('set')}</button>`;
+  $('#top').innerHTML = (sub ? `<button class="sq" data-a="back" aria-label="Back" style="margin-left:-10px">${ic('back')}</button>` : '') + `<b>${sub ? '' : 'Surge'}</b><button class="zz" data-a="sleep" id="sleepB"></button><button class="sq" data-a="add" aria-label="Add music">${ic('plus')}</button><button class="sq" data-a="settings" aria-label="Settings">${ic('set')}</button>`;
   const f = document.activeElement, keep = f?.matches('#view input') ? [f.id, f.value, f.selectionStart] : null, li = f?.closest?.('li')?.dataset.id, was = f?.dataset?.a && `${li ? `li[data-id="${CSS.escape(li)}"] ` : ''}[data-a="${f.dataset.a}"]${f.dataset.v ? `[data-v="${CSS.escape(f.dataset.v)}"]` : ''}`;
   $('#view').innerHTML = V.tab === 'files' ? files() : V.tab === 'songs' ? songs() : sub ? setPage(V.set) : home();
   if (keep && $('#' + keep[0])) { const e = $('#' + keep[0]); e.value = keep[1]; e.focus({preventScroll:true}); try { e.setSelectionRange(keep[2], keep[2]); } catch {} }
   $('#tabs').innerHTML = [['home', 'Home'], ['songs', 'Songs'], ['files', 'Files']].map(([k, t]) => `<button data-a="tab" data-v="${k}"${V.tab === k ? ' aria-current="page"' : ''}>${ic(k)}${t}</button>`).join('');
-  $('#dNone').innerHTML = `<svg viewBox="120 14 216 216" aria-hidden="true">${drawn.all ??= DRAW.all()}</svg><p style="line-height:1.35">${sample ? "SoundCloud's player sits here at Surge's own address." : sc === 'off' ? "SoundCloud can't be reached right now. Your own files still play." : S.me ? 'Opening your songs in SoundCloud\'s player.' : 'Pick a song and it plays here.'}</p>`;
-  fillLabel(); ctl(); watch();
+  fillLabel(); ctl(); showNow(); watch();
   if (was && document.activeElement === document.body) $(was)?.focus({preventScroll:true});
 }
 function ctl() {
   const p = S.prefs;
-  $('#ctl').innerHTML = `<button class="sq${p.shuffle ? '' : ' off'}" data-a="shuffle" aria-label="Shuffle" aria-pressed="${p.shuffle}">${ic('shuffle')}</button><button class="sq${p.repeat === 'off' ? ' off' : ''}${p.repeat === 'one' ? ' one' : ''}" data-a="repeat" aria-label="Repeat: ${p.repeat}">${ic('repeat')}</button><button class="sq" data-a="prev" aria-label="Previous song">${ic('prev', 0)}</button><button class="sq main${playing ? ' on' : ''}${waiting ? ' wait' : ''}" data-a="toggle" aria-label="${playing ? 'Pause' : 'Play'}">${ic(playing ? 'pause' : 'play', 0)}</button><button class="sq" data-a="next" aria-label="Next song">${ic('next', 0)}</button><button class="sq" data-a="nowsong" aria-label="Add this song to a mode"${now && S.songs[now] ? '' : ' disabled style="opacity:.3"'}>${ic('plus')}</button><button class="sq" data-a="mini" aria-label="${p.mini ? 'Show' : 'Shrink'} the player" aria-pressed="${p.mini}">${ic(p.mini ? 'up' : 'down')}</button>`;
-  $('#dock').classList.toggle('mini', p.mini && $('#nudge').hidden); mixer();
+  $('#ctl').innerHTML = `<button class="sq${p.shuffle ? ' lit' : ' off'}" data-a="shuffle" aria-label="Shuffle" aria-pressed="${p.shuffle}">${ic('shuffle')}</button><button class="sq" data-a="prev" aria-label="Previous song">${ic('prev', 0)}</button><button class="sq main${playing ? ' on' : ''}${waiting ? ' wait' : ''}" data-a="toggle" aria-label="${playing ? 'Pause' : 'Play'}">${ic(playing ? 'pause' : 'play', 0)}</button><button class="sq" data-a="next" aria-label="Next song">${ic('next', 0)}</button><button class="sq${p.repeat === 'off' ? ' off' : ' lit'}${p.repeat === 'one' ? ' one' : ''}" data-a="repeat" aria-label="Repeat: ${p.repeat}">${ic('repeat')}</button>`;
+  $('#npAdd').disabled = !(now && song(now)) || !!act?.file; $('#npAdd').style.opacity = $('#npAdd').disabled ? .3 : ''; mixer();
 }
-const mark = () => { for (const li of $('#view').querySelectorAll('li[data-id]')) li.classList.toggle('on', !!now && (li.dataset.t || li.dataset.id) === now); ctl(); live(); };
-const live = () => { for (const e of document.querySelectorAll('[data-p]')) { const on = playing && Q.from === e.dataset.p; e.classList.toggle('live', on); const g = e.querySelector('.go'); if (g) { g.classList.toggle('on', on); g.innerHTML = ic(on ? 'pause' : 'play', 0); g.ariaLabel = (on ? 'Pause ' : 'Play ') + NAMES[e.dataset.p]; } } };
+/* What the bar and the full player say: the song, its cover, where it plays from. The whole app takes the colour of the mode. */
+const bigArt = g => g ? 'https://' + g.replace('-large.', '-t500x500.').replace('ab67616d00001e02', 'ab67616d0000b273') : '';
+function showNow() {
+  const f = act?.file && F.list.find(x => x.id === now), s = f || (now && song(now)) || null, y = !f && !!now && spot(now), by = s ? (f ? s.a || 'Your file' : s.a) : '';
+  $('#bArt').innerHTML = s ? thumb(s) : ''; $('#bT').textContent = s ? s.t : sample ? 'Made-up songs' : sc === 'off' ? "SoundCloud can't be reached" : 'Nothing playing yet';
+  $('#bA').textContent = s ? by : sample ? "Your own play at Surge's own address." : sc === 'off' ? 'Your own files still play.' : 'Tap a tile and it starts.';
+  $('#npT').textContent = s ? s.t : ''; $('#npA').textContent = by;
+  const big = !s || sample ? '' : f ? s.pic || '' : bigArt(s.g), c = $('#cover'), key = (now || '') + '|' + big.slice(0, 200);
+  if (c.dataset.k !== key) { c.dataset.k = key; c.innerHTML = `<div class="art">${s ? `<em>${esc((plain(s.t).match(/[\p{L}\p{N}]/u) || ['\u266a'])[0].toUpperCase())}</em>` : ''}${big ? `<img src="${esc(big)}" alt="" onerror="this.remove()">` : ''}</div>`; $('#dock').style.setProperty('--art', big ? `url("${big.replace(/["\\\n]/g, '')}")` : 'none'); }
+  const from = Q.from === 'files' ? 'Your files' : Q.from ? nameOf(Q.from) : ''; $('#npFrom').textContent = from ? 'Playing from ' + from : '';
+  const l = $('#npSrc'); l.hidden = !s || !!f || sample; if (!l.hidden) { l.textContent = y ? 'Video on YouTube' : 'Song on SoundCloud'; l.href = y ? 'https://www.youtube.com/watch?v=' + tube(now) : 'https://soundcloud.com/' + s.u; }
+  const m = MODES.some(x => x.id === Q.from) && now ? Q.from : ''; if (m) document.documentElement.dataset.mode = m; else delete document.documentElement.dataset.mode;
+}
+const mark = () => { for (const li of $('#view').querySelectorAll('li[data-id]')) li.classList.toggle('on', !!now && (li.dataset.t || li.dataset.id) === now); ctl(); live(); showNow(); };
+const live = () => { for (const e of document.querySelectorAll('[data-p]')) { const on = playing && Q.from === e.dataset.p; e.classList.toggle('live', on); const g = e.querySelector('.go'); if (g) { g.querySelector('.pp').innerHTML = ic(on ? 'pause' : 'play', 0); g.ariaLabel = (on ? 'Pause ' : 'Play ') + NAMES[e.dataset.p]; } } };
+function setFull(on) { full = on; $('#dock').classList.toggle('full', on); $('#view').inert = $('#top').inert = on; if (on) $('#npClose').focus({preventScroll:true}); else $('#bar').focus({preventScroll:true}); }
 let eye; const watch = () => { eye?.disconnect(); const m = $('#more'); if (!m || upTo >= shown.length) return; eye = new IntersectionObserver(e => { if (!e[0].isIntersecting) return; const ul = m.previousElementSibling, part = shown.slice(upTo, upTo + 80); ul.insertAdjacentHTML('beforeend', part.map(i => row(i, ul.dataset.dated)).join('')); upTo += part.length; if (upTo >= shown.length) eye.disconnect(); }, {root:$('#view'), rootMargin:'900px'}); eye.observe(m); };
 function go(v) { const deep = v.set && !V.set; V = {...V, word:undefined, ...(deep && {from:V.tab, y:$('#view').scrollTop}), ...v}; paint(); $('#view').scrollTop = 0; if (deep && !preview) try { history.pushState({s:1}, ''); } catch {} }
 const out = () => { V.tab = V.from || 'home'; V.set = null; paint(); $('#view').scrollTop = V.y || 0; stamp(); };
-addEventListener('popstate', () => { if (V.set) out(); });
+addEventListener('popstate', () => { if (full) return setFull(false); if (V.set) out(); });
 
 /* ---------------------------------------------------------------- sheets */
 const sheet = html => { const d = $('#sheet'); d.innerHTML = `<div class="sh">${html}</div>`; if (!d.open) d.showModal(); };
@@ -925,23 +1022,26 @@ function songSheet(id) {
   sheet(`<header><div><h2 style="overflow-wrap:anywhere">${esc(s.t)}</h2><p class="small">${esc(facts(s))}</p></div>${closeB}</header><div class="tog" data-song="${id}">${MODES.map(m => { const on = S.modes[m.id].includes(id); return `<button data-a="mode" data-v="${m.id}" aria-pressed="${on}">${m.name}${ic(on ? 'check' : 'plus')}</button>`; }).join('')}</div><div class="acts"><button class="b" data-a="after" data-v="${id}">Play next</button><a class="b" href="https://soundcloud.com/${esc(s.u)}" target="_blank" rel="noopener">${s.f ? 'Get the file' : 'Song on SoundCloud'}</a><a class="b" href="https://soundcloud.com/${esc(artist(s))}" target="_blank" rel="noopener">Uploader</a></div>${id === now && Q.kind === 'sc' && Q.ids.length > 1 ? `<div><h2>Up next</h2><ol class="up5">${[1, 2, 3, 4, 5].slice(0, Q.ids.length - 1).map(n => S.songs[Q.ids[(Q.at + n) % Q.ids.length]]).filter(Boolean).map(x => `<li>${esc(x.t)}</li>`).join('')}</ol></div>` : ''}`);
 }
 function spSheet(id) {
-  const s = P.songs[id], t = whole(id), x = S.songs[t], to = `<a class="b${t ? '' : ' red'}" href="https://open.spotify.com/track/${esc(id)}" target="_blank" rel="noopener">Open in Spotify</a>`;
+  const s = P.songs[id], t = whole(id), x = S.songs[t], v = !t && tube(id), q = encodeURIComponent(s.t.replace(/(\S)\s*[([].*$/, '$1') + ' ' + s.a.split(', ')[0]);
+  const to = `<a class="b" href="https://open.spotify.com/track/${esc(id)}" target="_blank" rel="noopener">Open in Spotify</a>`;
+  const modes = pid => `<div class="tog" data-song="${pid}" data-sp="${esc(id)}">${MODES.map(m => { const on = S.modes[m.id].includes(pid); return `<button data-a="mode" data-v="${m.id}" aria-pressed="${on}">${m.name}${ic(on ? 'check' : 'plus')}</button>`; }).join('')}</div>`;
   sheet(`<header><div><h2 style="overflow-wrap:anywhere">${esc(s.t)}</h2><p class="small">${esc(s.a)}</p></div>${closeB}</header>` + (t
-    ? `<p>Plays here as "${esc(x.t)}", uploaded by ${esc(x.a)} on SoundCloud.</p><div class="acts"><button class="b" data-a="after" data-v="${t}">Play next</button>${to}<button class="b" data-a="untwin" data-v="${esc(id)}">Wrong song</button></div>`
-    : `<p>${T.get(id) ? 'SoundCloud only plays 30 seconds of this one without Go+.' : 'This one is not in your SoundCloud library yet.'} It opens in the Spotify app.</p><div class="acts">${to}<a class="b" href="https://soundcloud.com/search/sounds?q=${encodeURIComponent(s.t.replace(/(\S)\s*[([].*$/, '$1') + ' ' + s.a.split(', ')[0])}" target="_blank" rel="noopener">Look on SoundCloud</a></div>
-      <form data-f="twin" data-id="${esc(id)}"><label for="tw">Found it on SoundCloud? Paste its link and it plays here</label><input type="text" id="tw" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://on.soundcloud.com/..."><div class="acts"><button class="b">Use this song</button></div></form>`));
+    ? `<p>Plays here as "${esc(x.t)}", uploaded by ${esc(x.a)} on SoundCloud.</p>${modes(t)}<div class="acts"><button class="b" data-a="after" data-v="${t}">Play next</button>${to}<button class="b" data-a="untwin" data-v="${esc(id)}">Wrong song</button></div>`
+    : v ? `<p>Plays here through YouTube's player. The video stays on screen while it plays, and YouTube can put an ad in front.</p>${modes(id)}<div class="acts"><button class="b" data-a="after" data-v="${esc(id)}">Play next</button><a class="b" href="https://www.youtube.com/watch?v=${esc(v)}" target="_blank" rel="noopener">Video on YouTube</a>${to}<button class="b" data-a="untube" data-v="${esc(id)}">Wrong video</button></div>`
+    : `<p>${T.get(id) ? 'SoundCloud only plays 30 seconds of this one without Go+.' : 'This one is not matched yet.'} Find it, paste its link below, and it plays here from then on.</p><div class="acts"><a class="b red" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Find on YouTube</a><a class="b" href="https://soundcloud.com/search/sounds?q=${q}" target="_blank" rel="noopener">Find on SoundCloud</a>${to}</div>
+      <form data-f="twin" data-id="${esc(id)}"><label for="tw">Paste the YouTube or SoundCloud link</label><input type="text" id="tw" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://youtu.be/..."><div class="acts"><button class="b">Use this one</button></div></form>`));
 }
 function settings() {
   const ads = library().filter(i => S.songs[i].ad).length;
   sheet(`<header><div><h2>Settings</h2></div>${closeB}</header>
   ${S.me ? `<div class="ln"><div><b>${esc(S.me.name)}</b><p class="small">${many(S.likes.length, 'liked song')}${S.me.at ? ', checked ' + new Date(S.me.at).toLocaleString('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : ''}</p></div><button class="b" data-a="recheck">Check now</button></div>` : ''}
-  ${P ? `<div class="ln"><div><b>Spotify</b><p class="small">${many(P.liked.length, 'liked song')} and ${many(P.lists.length, 'playlist')}, copied ${new Date(P.made).toLocaleDateString('en-US', {month:'short', day:'numeric'})}. ${num(spAll().filter(whole).length)} of ${many(spAll().length, 'song')} play here.</p></div></div>` : ''}
+  ${P ? `<div class="ln"><div><b>Spotify</b><p class="small">${many(P.liked.length, 'liked song')} and ${many(P.lists.length, 'playlist')}, copied ${new Date(P.made).toLocaleDateString('en-US', {month:'short', day:'numeric'})}. ${num(spAll().filter(here).length)} of ${many(spAll().length, 'song')} play here${(n => n ? `, ${num(n)} of them through YouTube's player` : '')(spAll().filter(i => !whole(i) && tube(i)).length)}.</p></div></div>` : ''}
   ${!sample && outLink() ? `<div class="ln"><div><b>Your link</b><p class="small">Opens Surge with your likes${S.lists.some(l => !l.as) ? ' and playlists' : ''} on any phone or computer.</p></div><button class="b" data-a="mylink">Copy</button></div>` : ''}
   ${iphone ? `<div class="ln"><div><b>One tap to play</b><p class="small">${tapOff() ? "This iPhone wanted the tap on SoundCloud's own play button, so Surge points you to it. It tries again tomorrow." : S.prefs.tap === 'y' ? 'Works on this iPhone.' : 'Not tried on this iPhone yet.'}</p></div>${tapOff() ? `<button class="b" data-a="retap">Try again</button>` : ''}</div>` : ''}
   <div class="ln"><div><b id="adL">Skip ad-supported songs</b><p class="small">SoundCloud marks ${many(ads, 'of your songs').replace(/ss$/, 's')} this way. Play and Shuffle leave them out.</p></div><button class="sw" role="switch" aria-labelledby="adL" aria-checked="${S.prefs.skipAds}" data-a="ads"></button></div>
   ${sample ? '' : `<div class="ln"><div><b>Backup</b><p class="small">Holds your song list, modes and play counts. Save it to Google Drive from the share menu. Audio files are not in it.</p><div class="acts" style="padding-top:8px"><button class="b" data-a="backup">Save backup</button><button class="b" data-a="restore">Restore</button></div></div></div>
   <div class="ln"><div><b>Start over</b><p class="small">Clears the songs, modes and counts from this device. Files stay.</p></div><button class="b" data-a="wipe">Clear</button></div>`}
-  <p class="small">Surge is a personal page. SoundCloud didn't make it. Every song streams from SoundCloud's own player and belongs to its uploader.</p>`);
+  <p class="small">Surge is a personal page. SoundCloud, Spotify and YouTube didn't make it. Every song streams from SoundCloud's or YouTube's own player and belongs to its uploader. A YouTube song shows its video, can open with YouTube's ad, and stops when a phone's screen locks.</p>`);
 }
 async function backup() {
   flush(); const text = JSON.stringify(S), name = `surge-backup-${dayKey()}.json`, f = new File([text], name, {type:'application/json'});
@@ -952,28 +1052,32 @@ async function backup() {
 /* ----------------------------------------------------------------- taps */
 const DO = {
   tab: v => go({tab:v, set:null}), back: () => { if (history.state?.s) history.back(); else out(); },
-  open: v => { if (v.startsWith('sp:') && spList(v)) { (S.used ??= {})[v.slice(3)] = Date.now(); save(); } go({tab:'home', set:v}); warm(keyOf(v) || (iphone && v.startsWith('sp:') ? Object.entries(Object.values(homes(real(idsOf(v)))).reduce((n, k) => (k && (n[k] = (n[k] || 0) + 1), n), {})).sort((a, b) => b[1] - a[1])[0]?.[0] : '')); },
-  src: v => { S.prefs.src = v; V = {...V, more:0, chip:v === 'sp' ? 'sp' : 'all'}; save(); paint(); $('#view').scrollTop = 0; $(`[data-a=src][data-v=${v}]`)?.focus({preventScroll:true}); },
-  untwin: v => { (S.twins ??= {})[v] = ''; T.delete(v); save(); $('#sheet').close(); paint(); toast('Taken away. That song opens in Spotify now.'); },
-  go: v => { if (Q.from === v && now && act) return toggle(); if (!sample && (v === 'daily' && S.daily?.key !== dayKey() || v === 'weekly' && S.weekly?.key !== weekKey())) return go({tab:'home', set:v}); playSet(real(idsOf(v)), null, v, {shuffle:v !== 'daily' && v !== 'weekly', key:keyOf(v)}); },
+  open: v => { if (v.startsWith('sp:') && spList(v)) { (S.used ??= {})[v.slice(3)] = Date.now(); save(); } if (v.startsWith('sp:')) warmTube(); go({tab:'home', set:v}); warm(keyOf(v) || (iphone && v.startsWith('sp:') ? Object.entries(Object.values(homes(real(idsOf(v)))).reduce((n, k) => (k && (n[k] = (n[k] || 0) + 1), n), {})).sort((a, b) => b[1] - a[1])[0]?.[0] : '')); },
+  src: v => { S.prefs.src = v; if (v === 'sp') warmTube(); V = {...V, more:0, chip:v === 'sp' ? 'sp' : 'all'}; save(); paint(); $('#view').scrollTop = 0; $(`[data-a=src][data-v=${v}]`)?.focus({preventScroll:true}); },
+  untwin: v => { (S.twins ??= {})[v] = ''; T.delete(v); save(); $('#sheet').close(); paint(); toast('Taken away. Paste another link for that song any time.'); },
+  untube: v => { (S.yt ??= {})[v] = ''; if (now === v && act === tubeDeck) tubeDeck.hush(); save(); $('#sheet').close(); paint(); toast('Taken away. Paste another link for that song any time.'); },
+  full: () => { if (!now || full) return; setFull(true); if (!preview) try { history.pushState({full:1}, ''); } catch {} },
+  go: v => { if (Q.from === v && now && act) return toggle(); if (!sample && (v === 'daily' && S.daily?.key !== dayKey() || v === 'weekly' && S.weekly?.key !== weekKey())) return go({tab:'home', set:v}); const ids = real(idsOf(v)); if (!ids.length) return DO.open(v);
+    playSet(ids, null, v, {shuffle:v !== 'daily' && v !== 'weekly', key:keyOf(v)});
+    if (v === 'sleep' && !S.sleep && !sample) { const m = S.prefs.nap || 30; sleepSet(m); toast(`Sleep: the music stops in ${m} minutes. The moon changes that.`); } },
   playall: () => playSet(real(idsOf(V.set)), null, V.set, {shuffle:false, key:keyOf(V.set)}),
   shufall: () => playSet(real(idsOf(V.set)), null, V.set, {shuffle:true, key:keyOf(V.set)}),
-  play: (v, e) => { const d = e.closest('li').dataset, id = spot(d.id) ? d.t : d.id; if (!id) return spSheet(d.id); if (id === now && act) return toggle(); const from = V.tab === 'songs' ? 'all' : V.set; playSet(real(shown), id, from, {key:keyOf(from)}); },
-  song: (v, e) => { const {id} = e.closest('li').dataset; spot(id) ? spSheet(id) : songSheet(id); }, nowsong: () => songSheet(now),
-  mode: (v, e) => { const id = e.parentNode.dataset.song, m = S.modes[v], at = m.indexOf(id); at < 0 ? m.unshift(id) : m.splice(at, 1); save(); songSheet(id); if (V.tab === 'home') paint(); },
+  play: (v, e) => { const d = e.closest('li').dataset, id = spot(d.id) ? d.t || (tube(d.id) ? d.id : '') : d.id; if (!id) return spSheet(d.id); if (id === now && act) return toggle(); const from = V.tab === 'songs' ? 'all' : V.set; playSet(real(shown), id, from, {key:keyOf(from)}); },
+  song: (v, e) => { const {id} = e.closest('li').dataset; spot(id) ? spSheet(id) : songSheet(id); }, nowsong: () => now && (spot(now) ? spSheet(now) : songSheet(now)),
+  mode: (v, e) => { const id = e.parentNode.dataset.song, sp = e.parentNode.dataset.sp, m = S.modes[v], at = m.indexOf(id); at < 0 ? m.unshift(id) : m.splice(at, 1); save(); sp ? spSheet(sp) : songSheet(id); if (V.tab === 'home' && !full) paint(); },
   after: v => { if (!Q.ids.length || Q.kind === 'file') playSet([v], v, ''); else { Q.ids = Q.ids.filter((x, i) => x !== v || i === Q.at); Q.at = Math.max(0, Q.ids.indexOf(now)); Q.ids.splice(Q.at + 1, 0, v); toast('Plays next.'); } $('#sheet').close(); },
   toggle, next: () => step(1), prev: () => step(-1),
   shuffle: () => { S.prefs.shuffle = !S.prefs.shuffle; if (Q.ids.length && now) { const base = Q.base || Q.ids; Q.ids = S.prefs.shuffle ? together([now, ...mix(base.filter(i => i !== now))], Q.home, now) : together(base, Q.home); Q.at = Math.max(0, Q.ids.indexOf(now)); } save(); ctl(); toast(S.prefs.shuffle ? 'Shuffle on.' : 'Shuffle off.'); },
   repeat: () => { S.prefs.repeat = {all:'one', one:'off', off:'all'}[S.prefs.repeat]; save(); ctl(); toast({all:'Repeats the list.', one:'Repeats this song.', off:'Stops at the end of the list.'}[S.prefs.repeat]); },
-  mini: () => { S.prefs.mini = !S.prefs.mini; save(); ctl(); }, nudgeoff: () => nudge(''),
+  mini: () => { if (full && history.state?.full) history.back(); else setFull(false); }, nudgeoff: () => nudge(''),
   mute: () => { S.prefs.mute = !S.prefs.mute; if (!S.prefs.mute && !S.prefs.vol) S.prefs.vol = 60; setVol(); save(); mixer(); },
-  sleep: sleepSheet, sleepin: v => { sleepSet(v); $('#sheet').close(); toast(S.sleep?.at ? `The music stops in ${S.sleep.min} minutes.` : S.sleep?.song ? 'The music stops after this song.' : 'Sleep timer off.'); },
+  sleep: sleepSheet, sleepin: v => { if (+v > 0) S.prefs.nap = +v; sleepSet(v); if (V.tab === 'home' && !V.set && !full) quiet(); $('#sheet').close(); toast(S.sleep?.at ? `The music stops in ${S.sleep.min} minutes.` : S.sleep?.song ? 'The music stops after this song.' : 'Sleep timer off.'); },
   retap: () => { delete S.prefs.tap; delete S.prefs.miss; save(); settings(); },
   chip: v => { V.chip = v; for (const b of document.querySelectorAll('.chips button')) b.ariaPressed = b.dataset.v === v; $('#res').innerHTML = results(); watch(); },
   free: () => go({tab:'songs', chip:'free', q:''}),
   other: () => { if (!digging) dig('weekly', (S.weekly?.turn || 0) + 1); },
   again: () => { missed[V.set] = false; paint(); },
-  clear: (v, e) => { const m = V.set, n = S.modes[m].length; if (!e.dataset.sure) { e.dataset.sure = 1; e.textContent = `Clear all ${num(n)}`; e.classList.add('red'); return; } S.modes[m] = []; save(); paint(); toast(`${NAMES[m]} is clear. The songs are still in ${NAMES.all}.`); },
+  clear: (v, e) => { const m = V.set, n = S.modes[m].length; if (!e.dataset.sure) { e.dataset.sure = 1; e.textContent = `Clear all ${num(n)}`; e.classList.add('red'); return; } S.modes[m] = []; S.filled = 2; save(); paint(); toast(`${NAMES[m]} is clear. The songs are still in ${NAMES.all}.`); },
   add: () => { if (job) return toast('Still bringing songs over.'); sheet(`<header><div><h2>Add music</h2></div>${closeB}</header>${linkForm()}<p class="small">Your profile link brings every liked song. A playlist or song link brings just that. Your own Surge link works here too.</p>`); },
   more: () => { V.more = 1; const y = $('#view').scrollTop; paint(); $('#view').scrollTop = y; },
   unlist: (v, e) => { if (!e.dataset.sure) { e.dataset.sure = 1; e.textContent = 'Remove it from Surge'; e.classList.add('red'); return; } const k = V.set.slice(5); S.lists = S.lists.filter(l => l.key !== k); S.gone = [...new Set([...S.gone, k])]; tidy(); stamp(); save(); DO.back(); toast('Removed here. It is still on SoundCloud.'); },
@@ -993,12 +1097,12 @@ addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset
   if (f === 'own' && v) keepOwn(V.set, v);
   if (f === 'twin' && v) useTwin(e.target.dataset.id, v);
   if (f === 'fill') { const m = S.modes[V.set], add = hits(v).filter(i => !m.includes(i)); S.modes[V.set] = [...m, ...add]; V.word = v; save(); paint(); toast(`${many(add.length, 'song')} added to ${NAMES[V.set]}.`); } });
-let qT; addEventListener('input', e => { if (e.target.id === 'vol') { volDrag = true; S.prefs.vol = +e.target.value; S.prefs.mute = false; setVol(); save(); mixer(); } if (e.target.id === 'q') { V.q = e.target.value; clearTimeout(qT); qT = setTimeout(() => { $('#res').innerHTML = results(); watch(); }, 120); } if (e.target.id === 'word') { V.word = e.target.value; fillLabel(); } });
-addEventListener('change', e => { if (e.target.id === 'vol') volDrag = false; });
+let qT; addEventListener('input', e => { if (e.target.id === 'seek') { seekDrag = true; $('#pos').textContent = clock(e.target.value / 1000 * lenNow()); } if (e.target.id === 'vol') { volDrag = true; S.prefs.vol = +e.target.value; S.prefs.mute = false; setVol(); save(); mixer(); } if (e.target.id === 'q') { V.q = e.target.value; clearTimeout(qT); qT = setTimeout(() => { $('#res').innerHTML = results(); watch(); }, 120); } if (e.target.id === 'word') { V.word = e.target.value; fillLabel(); } });
+addEventListener('change', e => { if (e.target.id === 'vol') volDrag = false; if (e.target.id === 'seek') seekTo(e.target.value / 1000); });
 /* Keys on a computer: space plays, N and P move, M mutes, the up and down arrows set volume, / searches */
-addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,textarea,dialog')) return; const k = e.key.toLowerCase();
+addEventListener('keydown', e => { if (e.key === 'Escape' && full && !$('#sheet').open) return DO.mini(); if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,textarea,dialog')) return; const k = e.key.toLowerCase();
   if (e.code === 'Space' && !e.target.closest('button,a')) { e.preventDefault(); return toggle(); }
-  if (k === 'n') step(1); else if (k === 'p') step(-1); else if (k === 'm' && canVol) DO.mute(); else if (k === '/') { e.preventDefault(); go({tab:'songs', set:null}); $('#q')?.focus(); }
+  if (k === 'n') step(1); else if (k === 'p') step(-1); else if (k === 'm' && canVol) DO.mute(); else if (k === '/' && !full) { e.preventDefault(); go({tab:'songs', set:null}); $('#q')?.focus(); }
   else if ((k === 'arrowup' || k === 'arrowdown') && canVol && !e.target.closest('#view')) { e.preventDefault(); S.prefs.vol = Math.max(0, Math.min(100, (S.prefs.mute ? 0 : S.prefs.vol ?? 100) + (k === 'arrowup' ? 5 : -5))); S.prefs.mute = false; setVol(); save(); mixer(); } });
 $('#pick').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
 $('#pickBackup').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; try { const o = JSON.parse(await f.text()); if (o.v !== 1 || !o.songs) throw 0; S = shape(o); flush(); location.reload(); } catch { toast('That file is not a Surge backup.'); } };
@@ -1011,10 +1115,10 @@ function samples() {
     .forEach(([t, a, d, x], i) => { const id = 's' + i; S.songs[id] = {t, a, u:'discover', d, c:day(i * 9 + 3), [x || 'z']:1}; S.likes.push(id); });
   [['Tunnel Lights', 'Kuro Volt', 208], ['Hold the Line (Remix)', 'Ironmoth', 196], ['Glass Harbor', 'Paper Harbor', 247], ['Pressure Drop, 155 BPM', 'Rackhouse', 219], ['South Ridge', 'Marlow & Pine', 344], ['Afterimage', 'Vanta Lane', 236]].forEach(([t, a, d], i) => S.songs['n' + i] = {t, a, u:'discover', d, c:day(i * 2)});
   S.daily = {key:dayKey(), ids:['n0', 'n1', 'n2', 'n3']}; S.weekly = {key:weekKey(), by:'Kuro Volt', ids:['n4', 'n5', 'n1', 'n3', 'n2']};
-  S.modes = {gym:hits('hardstyle'), focus:hits('instrumental'), reset:hits('remix'), morning:hits('sunrise, first light')};
+  S.modes = {gym:hits('hardstyle'), focus:hits('instrumental'), reset:hits('remix'), morning:hits('sunrise, first light'), sleep:hits('night, blue hour, quiet')}; S.filled = 2;
   S.lists = [['Saturday Lifts', ['s0', 's8', 's11', 's18', 's5']], ['Late Drive', ['s7', 's9', 's16', 's12']], ['Study Block', ['s3', 's6', 's12']]].map(([name, ids], i) => ({key:PL + (i + 1), name, by:'you', ids, at:Date.now()}));
   const sp = [['Iron Tide (Orchestral)', 'Halden Vey', 252], ['Last Rep (Hardstyle Edit)', 'Kuro Volt', 214, 's0'], ['Lanterns at Low Water', 'Mika Orr', 198], ['Ledger Rain (Instrumental)', 'Paper Harbor', 262, 's3'], ['Oathbreaker Theme', 'Halden Vey', 231], ['Gravity Off', 'Vanta Lane', 244, 's7'], ['Paper Crowns', 'Mika Orr', 187], ['Night Shift Piano (Instrumental)', 'Paper Harbor', 305, 's6'], ['Snow on the Parapet', 'Halden Vey', 276], ['Second Wind (Remix)', 'Ironmoth', 230, 's19']].map((x, i) => ['made-up-spotify-song' + pad(i), ...x]);
-  P = grow({made:dayKey(), songs:sp.map(([i, t, a, d]) => [i, t, a, d]), liked:sp.map((x, i) => i), lists:[{id:'a', name:'Boss Music', by:'you', own:1, ids:[0, 4, 8]}, {id:'b', name:'Lift Heavy', by:'you', own:1, ids:[1, 5, 9]}, {id:'c', name:'Rain on Glass', by:'Mika Orr', ids:[2, 3, 6, 7]}]}); T = new Map(sp.filter(x => x[4]).map(x => [x[0], x[4]]));
+  P = grow({made:dayKey(), songs:sp.map(([i, t, a, d]) => [i, t, a, d]), liked:sp.map((x, i) => i), lists:[{id:'a', name:'Boss Music', by:'you', own:1, ids:[0, 4, 8]}, {id:'b', name:'Lift Heavy', by:'you', own:1, ids:[1, 5, 9]}, {id:'c', name:'Rain on Glass', by:'Mika Orr', ids:[2, 3, 6, 7]}]}); T = new Map(sp.filter(x => x[4]).map(x => [x[0], x[4]])); Y = new Map([0, 4].map(n => [sp[n][0], 'made-up-vid']));
 }
 
 /* ---------------------------------------------------------------- opening */
@@ -1030,7 +1134,7 @@ const booted = loadApi().then(async ok => {
   return ok;
 });
 const open = async kept => {
-  await stored; if (iphone) hold(); if (S.sleep?.song) S.sleep = null; sleepTick();
+  await stored; if (iphone) hold(); if (S.sleep?.song) S.sleep = null; if (S.filled) fillModes(); sleepTick();
   const k = inLink().k; if (needs(k)) await locked(k); else if (S.pack) stamp();
   const l = inLink(); if (S.me && !l.k && !l.u && !l.p.length) stamp();   // so a Home Screen icon made from here brings the songs along
   if (kept?.V) V = {...V, ...kept.V};
@@ -1038,7 +1142,7 @@ const open = async kept => {
   loadFiles();
   const ok = await booted; paint(); if (kept?.link && $('#link')) $('#link').value = kept.link;
   if (!ok) { if (!sample && S.me) toast('SoundCloud could not be reached. Songs in Files still play.'); return; }
-  follow(); freshPack();
+  follow(); freshPack(); if (src() === 'sp') setTimeout(warmTube, 2500);
   if (S.me) { if (await main.open(likesUrl())) { if (!act) setDeck(main); const n = S.likes.length; await readLikes(false, 1500); fillModes(); pair(); if (S.likes.length !== n) { if (!digging && !document.activeElement?.matches('input')) paint(); if (S.likes.length > n) toast(`${many(S.likes.length - n, 'new like')} came over.`); } } }
 };
 if (window.claude?.hot?.ready) { window.claude.hot.snapshot(() => ({V, link:$('#link')?.value || ''})); window.claude.hot.ready(open); } else open(window.claude?.hot?.data);
