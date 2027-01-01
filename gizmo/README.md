@@ -18,4 +18,6 @@ Everything typed into the app stays on that phone (`localStorage` key `gizmo-v1`
 
 A link ending in `#from-name` adds "Name made this" to the first screen.
 
+Only Safari can show an iPhone's Add to Calendar sheet. From a Home Screen icon, the calendar buttons open Safari at `#add-…`, a page with that one event packed into the link.
+
 Typefaces: Baloo Chettan 2 and Atkinson Hyperlegible Next, both under the SIL Open Font License. Weather data by Open-Meteo.com.
