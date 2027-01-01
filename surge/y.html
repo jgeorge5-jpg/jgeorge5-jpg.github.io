@@ -7,8 +7,16 @@
    dots (#show=0) so they can be copied off a screen. Sends nothing anywhere. */
 (async () => {
   const say = t => { document.getElementById('t').textContent = t; };
-  const R = JSON.parse(localStorage.ytlab || '{}'), h = location.hash.slice(1), arg = k => (h.match(new RegExp('(?:^|&)' + k + '=([^&]*)')) || [])[1];
-  if (arg('wipe')) { localStorage.removeItem('ytlab'); return say('wiped'); }
+  const h = location.hash.slice(1), arg = k => (h.match(new RegExp('(?:^|&)' + k + '=([^&]*)')) || [])[1], KEY = arg('o') !== undefined || arg('k') ? 'ytlabO' : 'ytlab', R = JSON.parse(localStorage[KEY] || '{}');
+  if (arg('o') !== undefined) {      /* what YouTube's public oEmbed address says about each video: its title and channel, or that it is gone or kept off other sites */
+    const todo = arg('o').split(',').filter(x => /^[\w-]{11}$/.test(x) && !R[x]), N = todo.length; let n = 0, good = 0;
+    const one = async id => { const u = encodeURIComponent('https://www.youtube.com/watch?v=' + id);
+      try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + u); if (!r.ok) return {e:r.status}; const j = await r.json(); return {t:j.title || '', a:j.author_name || ''}; }
+      catch { try { const j = await (await fetch('https://noembed.com/embed?url=' + u)).json(); return j.error ? {e:'n', m:String(j.error).slice(0, 40)} : {t:j.title || '', a:j.author_name || '', n:1}; } catch { return {e:'x'}; } } };
+    const lane = async () => { while (todo.length) { const id = todo.shift(), a = await one(id); if (a.e !== 'x') R[id] = a; if (a.t) good++; n++; localStorage[KEY] = JSON.stringify(R); say(`${n} of ${N} asked, ${good} named, ${Object.keys(R).length} answers kept${n === N ? ', DONE' : ''}`); await new Promise(r => setTimeout(r, 120)); } };
+    say('asking'); await Promise.all([lane(), lane(), lane(), lane(), lane()]); return say(`${n} of ${N} asked, ${good} named, ${Object.keys(R).length} answers kept, DONE`);
+  }
+  if (arg('wipe')) { localStorage.removeItem('ytlab'); localStorage.removeItem('ytlabO'); return say('wiped'); }
   if (arg('show') !== undefined) {
     const zip = new Uint8Array(await new Response(new Blob([JSON.stringify(R)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
     const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', zip));
