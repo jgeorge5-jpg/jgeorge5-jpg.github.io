@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>yc</title>
+<body style="margin:8px;background:#000;color:#fff;font:13px/1.3 monospace"><p id="t">starting</p><pre id="bad" style="white-space:pre-wrap;word-break:break-all"></pre>
+<script>
+/* Temporary page. Asks YouTube's public oEmbed address about each video number given after # in this page's own address:
+   is the video still there, and may it be shown on other sites. Lists only the ones that are not fine. It holds no list
+   of its own, keeps nothing and sends nothing anywhere else. */
+(async () => {
+  const say = t => { document.getElementById('t').textContent = t; }, ids = location.hash.slice(1).split(',').filter(x => /^[\w-]{11}$/.test(x)), todo = [...ids], bad = {}, again = [];
+  let n = 0, ok = 0;
+  const one = async id => { try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)); return r.ok ? 0 : r.status; } catch { return 'x'; } };
+  const show = () => { const g = {}; for (const [i, c] of Object.entries(bad)) (g[c] ??= []).push(i); document.getElementById('bad').textContent = Object.entries(g).map(([c, l]) => c + ': ' + l.join(' ')).join('\n'); };
+  const lane = async (list, last) => { while (list.length) { const id = list.shift(), c = await one(id); if (!c) ok++; else if (!last && (c === 'x' || c === 429 || c >= 500)) again.push(id); else bad[id] = c; n++; if (n % 20 === 0) { say(`${n} asked, ${ok} fine`); show(); } await new Promise(r => setTimeout(r, 150)); } };
+  await Promise.all([1, 2, 3, 4, 5].map(() => lane(todo)));
+  if (again.length) { say(`asking ${again.length} again, slowly`); await new Promise(r => setTimeout(r, 4000)); const l = [...again]; await Promise.all([1, 2].map(() => lane(l, true))); }
+  show(); say(`DONE ${ids.length} videos, ${ok} fine, ${Object.keys(bad).length} not`);
+})();
+</script>
