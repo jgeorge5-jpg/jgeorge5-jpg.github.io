@@ -46,11 +46,12 @@ export function minutes(text) { // the first wait in a step, lower end of a rang
   const m = String(text).match(DUR); if (!m) return null; const w = {an:1, one:1, two:2, three:3}; let v = w[m[1].toLowerCase()] ?? (/^half/i.test(m[1]) ? .5 : num(m[1])); if (v == null) return null;
   if (/^h/i.test(m[3])) v = v * 60 + (+m[4] || 0); v = Math.round(v); return v >= 2 && v <= 1440 ? v : null;
 }
+const CHAT = /\bpictured (?:with|here|above|below)\b|\b(?:follow|tag) (?:me|us)\b|\bleave (?:me )?a (?:comment|review|rating)\b|\b(?:click|tap) here\b|\bsubscribe\b|\brate this recipe\b/i;
 const ABBR = /\b(?:approx|min|mins|hr|hrs|tbsp|tsp|oz|lb|lbs|no|vs|etc|e\.g|i\.e|temp|dr|mr|mrs|st)\.$/i;
 export function sentences(t) {
   const out = []; let cur = '';
   for (const p of clean(t).split(/(?<=[.!?])\s+(?=[A-Z“"(0-9])/)) { cur = cur ? cur + ' ' + p : p; if (!ABBR.test(cur)) { out.push(cur); cur = ''; } }
-  if (cur) out.push(cur); return out.filter(x => /[a-z]{2}/i.test(x));
+  if (cur) out.push(cur); return out.filter(x => /[a-z]{2}/i.test(x) && !CHAT.test(x));
 }
 const wc = s => s.split(/\s+/).length;
 /* Long paragraphs become small cards: a few sentences each, with the food that goes in and a timer */
@@ -111,12 +112,12 @@ const CUIS = (c, name) => { const s = `${c} ${name}`.toLowerCase(); return /kera
 /* raw page facts -> a card */
 export function tidy(r, url) {
   if (!r || !r.lines?.length || !r.steps?.length) return null;
-  const ing = r.lines.map(l => { const o = line(l.t); if (l.extra) { const x = clean(l.extra).replace(/^[\s,;(]+|[\s,;)]+$/g, '').replace(/\((?:see\s+)?notes?\s*\d*[^)]*\)/gi, '').replace(/\s+/g, ' ').trim(); if (x && !/^note/i.test(x)) o.note = [o.note, x].filter(Boolean).join(', ').slice(0, 90); } o.g = l.g || null; o.opt = /optional|garnish/i.test(`${l.t} ${l.extra || ''}`); o.k = keysFor(o.n); return o; }).filter(o => o.n && !/^(for the|ingredients)\b.*:$/i.test(o.n));
+  const ing = r.lines.map(l => { const o = line(l.t); if (l.extra) { const x = clean(l.extra).replace(/\(?\s*(?:see\s+)?\bnotes?\s*\d+[^)]*\)?/gi, '').replace(/\((?:see\s+)?notes?\b[^)]*\)/gi, '').replace(/^[\s,;(]+|[\s,;)]+$/g, '').replace(/\s+/g, ' ').trim(); if (x && !/^note/i.test(x)) o.note = [o.note, x].filter(Boolean).join(', ').slice(0, 90); } o.g = l.g || null; o.opt = /optional|garnish/i.test(`${l.t} ${l.extra || ''}`); o.k = keysFor(o.n); return o; }).filter(o => o.n && !/^(for the|ingredients)\b.*:$/i.test(o.n));
   const steps = easySteps(r.steps, ing), y = clean(r.yields).replace(/^(?:about|approx\w*|makes|yields?|serves)\s*:?\s*/i, '');
   const people = !y || /serving|people|person|portion|serves|^\d+\s*\(?as an? /i.test(y) || /^\d+(?:\s*(?:-|–|to)\s*\d+)?$/.test(y), yn = people ? parseInt(y.match(/\d+/)?.[0]) || 4 : null, doz = y.match(/^(\d+(?:\.\d+)?)\s*dozen\s*(.*)$/i);
   const makes = people ? null : (doz ? `${doz[1] * 12} ${doz[2].replace(/^[^a-z]*(?:inch|")?\s*/i, '')}`.trim() : y).slice(0, 34);
   if (!ing.length || !steps.length) return null;
-  return {id:'my-' + hash(url || r.name + ing.map(i => i.n).join()), name:tidyName(r.name), local:null, cuisine:CUIS(r.cuisine || '', r.name || ''), kind:KIND(r.course || '', r.name || ''), image:r.image || '', minutes:r.minutes || null, serves:yn, makes, line:'', spice:0, stars:r.stars ? Math.round(r.stars * 100) / 100 : null, count:r.count || 0, site:url ? siteName(url) : null, url:url || null, by:r.by || null, ing, steps, auto:true};
+  return {id:'my-' + hash(url || r.name + ing.map(i => i.n).join()), name:tidyName(r.name), local:null, cuisine:CUIS(r.cuisine || '', r.name || ''), kind:KIND(r.course || '', r.name || ''), image:r.image || '', minutes:r.minutes || null, serves:yn, makes, line:'', spice:0, stars:r.stars ? Math.round(r.stars * 100) / 100 : null, count:r.count || 0, site:url ? siteName(url) : null, url:url || null, by:(r.by || '').replace(/\s*[|–—].*$/, '').trim() || null, ing, steps, auto:true};
 }
 export const tidyName = n => {
   const full = clean(n); let s = full.replace(/\s*[|–—].*$/, '').replace(/\s*\((?:[^)]*(?:recipe|video|style|family|easy|juicy|real|double)[^)]*)\)/gi, '');

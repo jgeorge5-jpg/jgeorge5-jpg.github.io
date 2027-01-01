@@ -196,7 +196,7 @@ green gram|C|cherupayar,moong beans,mung beans,whole moong|i
 lentils|C|brown lentils,green lentils,lentil,dal,dhal
 salt|S|kosher salt,sea salt,table salt,uppu,fine salt,flaky salt,rock salt|z
 black pepper|S|pepper,ground black pepper,kurumulaku,peppercorn,peppercorns,black peppercorns,freshly ground black pepper,ground pepper,white pepper,pepper powder,crushed black pepper|z
-turmeric|S|turmeric powder,ground turmeric,manjal,manjal podi,haldi
+turmeric|S|turmeric powder,ground turmeric,manjal,manjal podi,haldi,tumeric,tumeric powder,ground tumeric
 chili powder|S|red chili powder,chilli powder,mulaku podi,mulakupodi,kashmiri chili powder,kashmiri chilli powder,cayenne,cayenne pepper,red chilli powder,kashmiri red chili powder,ground cayenne,ancho chili powder,ground red chili,kashmiri chili,chile powder,ancho chile powder
 coriander powder|S|ground coriander,malli podi,mallipodi,coriander seeds,coriander seed,coriander,malli,dhania,dhania powder
 cumin|S|cumin seeds,ground cumin,jeerakam,jeera,cumin seed,cumin powder,nalla jeerakam

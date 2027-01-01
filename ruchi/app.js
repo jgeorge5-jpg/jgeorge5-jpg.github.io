@@ -43,7 +43,14 @@ function taste() { const t = {c:{}, k:{}, f:{}}, add = (r, w) => { if (!r) retur
 /* The rule: four stars or more on the site it came from. Her own recipes count, and so does anything she rated herself. One or two stars from her, or a "not for me", and it stays away */
 function good(r) { if (S.nope[r.id]) return false; const mine = S.made.filter(m => m.id === r.id).pop(); if (mine?.stars && mine.stars <= 2) return false; if (r.stars) return r.stars >= 4; return !r.url || !!r.own || !!S.love[r.id] || mine?.stars >= 4; }
 const squash = x => x ? x / (1 + Math.abs(x)) : 0;
+const ORDER = new Map();
+/* the list keeps its order while she goes in and out of recipes; it is mixed again when she opens the app, when the kitchen changes, or the next day */
 function feed() {
+  const L = rank(), key = Object.keys(S.have).sort().join() + new Date().toDateString(), old = ORDER.get(filter);
+  if (old?.key === key) { const at = new Map(old.ids.map((id, i) => [id, i])); L.sort((a, b) => (at.get(a.r.id) ?? 1e6) - (at.get(b.r.id) ?? 1e6)); }
+  ORDER.set(filter, {key, ids:L.map(x => x.r.id)}); return L;
+}
+function rank() {
   const h = have(), t = taste(), hr = new Date().getHours(), now = Date.now(), last = {}; for (const m of S.made) last[m.id] = Math.max(last[m.id] || 0, m.t);
   const all = [...BOOK, ...S.fresh, ...S.mine].filter(r => r.ing.length && good(r));
   const ok = {all:() => true, kerala:r => r.cuisine === 'kerala', italian:r => r.cuisine === 'italian', mexican:r => r.cuisine === 'mexican', american:r => r.cuisine === 'american', sweet:r => r.kind === 'sweet' || r.id === 'kerala-pazham-pori', quick:r => r.minutes && r.minutes <= 35 && !r.wait, new:r => r.fresh, nonuts:r => !r.nuts && !r.nutsMaybe}[filter];
