@@ -253,7 +253,8 @@ function addToCalendar(e){
   if(!LIVE){toast('This works once Gizmo is on your Home Screen. Google Calendar works here.');return}
   if(IOSV<17){toast('This iPhone can’t do that from here. Use Google Calendar.');return}
   location.href='x-safari-'+location.origin+location.pathname+'#add-'+pack(e);
-  setTimeout(()=>{if(!document.hidden)toast('If Safari didn’t open, use Google Calendar.')},2500);
+  let left=false;const seen=()=>{if(document.hidden)left=true};document.addEventListener('visibilitychange',seen); /* she comes back later, and then it did open */
+  setTimeout(()=>{document.removeEventListener('visibilitychange',seen);if(!left&&!document.hidden)toast('If Safari didn’t open, use Google Calendar.')},2500);
 }
 async function give(text,title){
   if(navigator.share&&LIVE){try{await navigator.share({title,text});return}catch(e){if(e&&e.name==='AbortError')return}}
