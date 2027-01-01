@@ -336,7 +336,12 @@ const whole = id => { const t = T.get(id), s = t && S.songs[t]; return s && !s.y
    and '' for one he took away. here: what a Spotify song plays as in Surge, its SoundCloud twin's number or, through YouTube,
    its own. */
 const tube = id => { const v = S.yt?.[id]; return v === '' ? '' : v || Y.get(id) || ''; }, here = id => whole(id) || (tube(id) ? id : '');
-const tubes = o => new Map((o.yt || []).map(([n, v]) => [o.songs[n][0], v]));
+/* A SoundCloud song that stops at 30 seconds there and has the same song matched on YouTube: a tap plays it in full through
+   YouTube's player. Play and Shuffle still leave it out, so a queue that runs on SoundCloud never waits on another player.
+   clipNo: YouTube refused its video this time. tubeOut: YouTube could not be reached; try again after that time. */
+let tubeOut = 0; const clipNo = new Set();
+const clip = id => !spot(id) && S.songs[id]?.y === 'S' && !!tube(id) && !clipNo.has(id) && Date.now() > tubeOut;
+const tubes = o => new Map([...(o.yt || []).map(([n, v]) => [o.songs[n][0], v]), ...(o.syt || [])]);
 const real = ids => ids.some(spot) ? [...new Set(ids.map(i => spot(i) ? here(i) : i).filter(Boolean))] : ids;
 const spAll = () => P ? [...new Set([...P.liked, ...P.lists.flatMap(l => l.ids)])] : [], spRest = () => spAll().filter(i => !here(i));
 const src = () => P && S.prefs.src === 'sp' ? 'sp' : 'sc';
@@ -456,7 +461,7 @@ async function startTube(id) {
   if (!tube(id)) return Q.ids.some(x => !spot(x) || tube(x)) ? step(1) : toast('Nothing here can play yet.');
   now = id; waiting = true; want = {id, tries:0}; clearTimeout(nudgeT); hushAll(tubeDeck); setDeck(tubeDeck); prog(0, song(id)?.d || 0); mark();
   if (yt !== 'on') { const late = yt !== 'none' || iphone, ok = await tubeDeck.warm(); if (want?.id !== id) return;
-    if (!ok) { want = null; waiting = false; ctl(); return toast('YouTube could not be reached. Check your connection.'); }
+    if (!ok) { want = null; waiting = false; ctl(); if (!spot(id)) { tubeOut = Date.now() + 12e4; setDeck(null); paint(); toast('YouTube could not be reached, so this is the 30-second preview.'); return start(id); } return toast('YouTube could not be reached. Check your connection.'); }
     if (late && iphone) { waiting = false; ctl(); return nudge(GO); } }      // the tap is long over on an iPhone, so it takes one more, on Surge's own play button
   tubeDeck.play(id);
   nudgeT = setTimeout(() => { if (want?.id === id && act === tubeDeck) { waiting = false; ctl(); nudge(TUBETIP); } }, 6000);
@@ -480,6 +485,7 @@ let tubeFails = 0, tubeNo = [];
 function onTubeError(c) {
   if (act !== tubeDeck || !want) return; const id = want.id, s = song(id); want = null; waiting = false; playing = false; clearTimeout(nudgeT); ctl(); live();
   if (c === 100 || c === 101 || c === 150) tubeNo.push(id);
+  if (!spot(id)) { if (++tubeFails > 2) tubeNo = []; clipNo.add(id); setDeck(null); paint(); toast(`${s ? s.t : 'That song'}: YouTube will not play this video here, so this is the 30-second preview.`); return start(id); }
   if (++tubeFails > 2 || Q.ids.length < 2) { if (tubeFails > 2) tubeNo = []; return toast(tubeFails > 2 ? 'YouTube is not playing videos on this connection right now. Try again later.' : `${s ? s.t : 'That song'}: YouTube will not play this video here.`); }
   toast(`${s ? s.t : 'That song'}: YouTube will not play this video here. Skipping it.`); setTimeout(() => step(1), 1200);
 }
@@ -755,7 +761,7 @@ async function start(id) {
   if (Q.kind === 'file') { want = null; hushAll(); return playFile(id); }
   $('#aud').pause();
   if (sample) { now = id; mark(); return toast("Made-up song. Your own play at jgeorge5-jpg.github.io/surge."); }
-  if (spot(id)) return startTube(id);
+  if (spot(id) || clip(id)) return startTube(id);
   if (sc === 'off') { sc = 'wait'; toast('Trying SoundCloud again…'); if (await loadApi()) { sc = 'on'; if (S.me) main.open(likesUrl()).then(ok => ok && readLikes()); } else { sc = 'off'; return toast('SoundCloud could not be reached. Songs in Files still play.'); } }
   if (sc === 'wait') return toast('Still opening SoundCloud. Try again in a second.');
   now = id; waiting = true; want = {id, tries:0}; prog(0, S.songs[id]?.d || 0); mark();
@@ -960,10 +966,10 @@ const idsOf = id => id === 'sp:liked' ? P?.liked || [] : id === 'sp:full' ? spAl
 const keyOf = id => id?.startsWith('list:') ? id.slice(5) : id === 'weekly' ? S.weekly?.src || '' : '';
 const nameOf = id => NAMES[id] || (id.startsWith('sp:') ? spList(id) : S.lists.find(l => l.key === id.slice(5)))?.name || '';
 const thumb = s => `<em>${esc((plain(s.t).match(/[\p{L}\p{N}]/u) || ['♪'])[0].toUpperCase())}</em>` + (s.pic ? `<img src="${esc(s.pic)}" alt="">` : s.g && !sample ? `<img src="https://${esc(s.g)}" alt="" loading="lazy" onerror="this.remove()">` : '');
-const facts = s => [s.a, s.f && 'free download', s.ad && 'ad-supported', s.y === 'S' && '30-second preview', s.y === 'B' && 'blocked here'].filter(Boolean).join(', ');
+const facts = (s, id) => [s.a, s.f && 'free download', s.ad && 'ad-supported', s.y === 'S' && (id && clip(id) ? 'YouTube' : '30-second preview'), s.y === 'B' && 'blocked here'].filter(Boolean).join(', ');
 const ago = c => { const d = Math.round((new Date() - new Date(c + 'T12:00')) / 864e5); return d < 1 ? 'today' : d === 1 ? 'yesterday' : d < 60 ? d + ' days ago' : d < 700 ? Math.round(d / 30) + ' months ago' : Math.round(d / 365) + ' years ago'; };
-const row = (id, dated) => { const s = song(id), p = spot(id), t = p ? whole(id) : id, v = p && !t && tube(id); return `<li data-id="${id}"${p && t ? ` data-t="${t}"` : ''} class="${now && (t || (v && id)) === now ? 'on' : ''}${p && !t && !v ? ' away' : ''}"><button class="s" data-a="play"><span class="th">${thumb(s)}</span><span class="tx"><b>${esc(s.t)}</b><span>${esc(p ? s.a + (v ? ', YouTube' : '') : facts(s))}${dated && s.c ? ', ' + ago(s.c) : ''}</span></span><span class="du">${p && !t && !v ? `<span class="vh">not here yet,</span>${ic('out')}` : ''}${clock(s.d)}</span></button><button class="sq" data-a="song" aria-label="Options for ${esc(s.t)}">${ic('plus')}</button></li>`; };
-let last = ''; const list = (ids, dated) => { const k = V.tab + V.set + V.q + V.chip; upTo = Math.min(Math.max(60, k === last ? upTo : 0), ids.length); last = k; shown = ids; return `<ul class="list" data-dated="${dated ? 1 : ''}">${ids.slice(0, upTo).map(i => row(i, dated)).join('')}</ul><div id="more"></div>`; };
+const row = (id, dated) => { const s = song(id), p = spot(id), t = p ? whole(id) : id, v = p && !t && tube(id); return `<li data-id="${id}"${p && t ? ` data-t="${t}"` : ''} class="${now && (t || (v && id)) === now ? 'on' : ''}${p && !t && !v ? ' away' : ''}"><button class="s" data-a="play"><span class="th">${thumb(s)}</span><span class="tx"><b>${esc(s.t)}</b><span>${esc(p ? s.a + (v ? ', YouTube' : '') : facts(s, id))}${dated && s.c ? ', ' + ago(s.c) : ''}</span></span><span class="du">${p && !t && !v ? `<span class="vh">not here yet,</span>${ic('out')}` : ''}${clock(s.d)}</span></button><button class="sq" data-a="song" aria-label="Options for ${esc(s.t)}">${ic('plus')}</button></li>`; };
+let last = ''; const list = (ids, dated) => { const k = V.tab + V.set + V.q + V.chip; upTo = Math.min(Math.max(60, k === last ? upTo : 0), ids.length); last = k; shown = ids; if (yt === 'none' && ids.some(clip)) setTimeout(warmTube); return `<ul class="list" data-dated="${dated ? 1 : ''}">${ids.slice(0, upTo).map(i => row(i, dated)).join('')}</ul><div id="more"></div>`; };
 
 const panel = (id, cls, sub, more = '') => { const on = Q.from === id && playing; return `<div class="p ${cls}${on ? ' live' : ''}" data-p="${id}">${more}${sign(id)}<button class="go" data-a="go" data-v="${id}" aria-label="${on ? 'Pause' : 'Play'} ${NAMES[id]}"><b>${NAMES[id]}</b><span>${esc(sub)}</span><i class="pp">${ic(on ? 'pause' : 'play', 0)}</i></button><button class="open sq" data-a="open" data-v="${id}" aria-label="Open ${NAMES[id]}">${ic('songs')}</button></div>`; };
 const sources = () => P ? `<div><div class="src" role="group" aria-label="Which library">${[['sc', 'SoundCloud'], ['sp', 'Spotify']].map(([k, t]) => `<button data-a="src" data-v="${k}" aria-pressed="${src() === k}"><span>${t}</span></button>`).join('')}</div></div>` : '';
@@ -1028,7 +1034,7 @@ function setPage(id) {
     if (pl && sc === 'on' && !busy.has(pl.key) && !(failed[pl.key] > 1) && Date.now() - pl.at > 432e5) setTimeout(() => readList(pl));
     body = pl && !pl.at ? `<p class="note">${sc === 'off' ? "SoundCloud can't be reached, so this playlist can't come over yet." : failed[pl.key] > 1 && !busy.has(pl.key) ? 'SoundCloud would not open this playlist outside its own app.' : 'Bringing this playlist over…'}</p>` : list(ids);
   }
-  const clips = ids.filter(i => S.songs[i]?.y === 'S').length, size = !ids.length ? pl && !pl.at ? '' : 'No songs yet.' : many(ids.length, 'song') + (clips && clips < ids.length ? `. ${clips === 1 ? '1 is a 30-second preview' : num(clips) + ' are 30-second previews'} without SoundCloud Go+, so Play skips ${clips === 1 ? 'it' : 'them'}.` : clips ? '. All of them are 30-second previews without SoundCloud Go+.' : '');
+  const clips = ids.filter(i => S.songs[i]?.y === 'S').length, tubed = ids.filter(clip).length, size = !ids.length ? pl && !pl.at ? '' : 'No songs yet.' : many(ids.length, 'song') + (clips && clips < ids.length ? `. ${clips === 1 ? '1 is a 30-second preview' : num(clips) + ' are 30-second previews'} without SoundCloud Go+, so Play skips ${clips === 1 ? 'it' : 'them'}.` : clips ? '. All of them are 30-second previews without SoundCloud Go+.' : '') + (!tubed ? '' : tubed === clips ? ` Tap ${clips === 1 ? 'it' : 'one'} and it plays in full through YouTube.` : ` ${tubed === 1 ? '1 of them plays' : num(tubed) + ' of them play'} in full through YouTube when tapped.`);
   const about = {daily:'New uploads from artists in your likes. Changes every day.' + (iphone ? ' On an iPhone each of these takes a second tap on play, because each one is its own SoundCloud page.' : ''), weekly:S.weekly?.by ? `Songs ${S.weekly.by} has liked and you haven't. Changes on Mondays.` : 'Songs that an artist you like has liked. Changes on Mondays.'}[id];
   return `<div class="head">${banner(id)}<h1>${scrap(nameOf(id))}</h1>${about ? `<p>${esc(about)}</p>` : `<p>${size}</p>`}${acts}</div>${body}`;
 }
@@ -1068,7 +1074,7 @@ function ctl() {
 /* What the bar and the full player say: the song, its cover, where it plays from. The whole app takes the colour of the mode. */
 const bigArt = g => g ? 'https://' + g.replace('-large.', '-t500x500.').replace('ab67616d00001e02', 'ab67616d0000b273') : '';
 function showNow() {
-  const f = act?.file && F.list.find(x => x.id === now), s = f || (now && song(now)) || null, y = !f && !!now && spot(now), by = s ? (f ? s.a || 'Your file' : s.a) : '';
+  const f = act?.file && F.list.find(x => x.id === now), s = f || (now && song(now)) || null, y = !f && !!now && (spot(now) || clip(now)), by = s ? (f ? s.a || 'Your file' : s.a) : '';
   $('#bArt').innerHTML = s ? thumb(s) : ''; $('#bT').textContent = s ? s.t : sample ? 'Made-up songs' : sc === 'off' ? "SoundCloud can't be reached" : 'Nothing playing yet';
   $('#bA').textContent = s ? by : sample ? "Your own play at Surge's own address." : sc === 'off' ? 'Your own files still play.' : 'Tap a tile and it starts.';
   { const e = $('#npT'), t = s ? s.t : ''; if (e.dataset.t !== t) { e.dataset.t = t; e.innerHTML = t ? scrap(t) : ''; } } $('#npA').textContent = by;
@@ -1091,7 +1097,7 @@ const sheet = html => { const d = $('#sheet'); d.innerHTML = `<div class="sh">${
 const closeB = `<button class="sq" data-a="close" aria-label="Close">${ic('x')}</button>`;
 function songSheet(id) {
   const s = S.songs[id]; if (!s) return;
-  sheet(`<header><div><h2 style="overflow-wrap:anywhere">${esc(s.t)}</h2><p class="small">${esc(facts(s))}</p></div>${closeB}</header><div class="tog" data-song="${id}">${MODES.map(m => { const on = S.modes[m.id].includes(id); return `<button data-a="mode" data-v="${m.id}" aria-pressed="${on}">${m.name}${ic(on ? 'check' : 'plus')}</button>`; }).join('')}</div><div class="acts"><button class="b" data-a="after" data-v="${id}">Play next</button><a class="b" href="https://soundcloud.com/${esc(s.u)}" target="_blank" rel="noopener">${s.f ? 'Get the file' : 'Song on SoundCloud'}</a><a class="b" href="https://soundcloud.com/${esc(artist(s))}" target="_blank" rel="noopener">Uploader</a></div>${id === now && Q.kind === 'sc' && Q.ids.length > 1 ? `<div><h2>Up next</h2><ol class="up5">${[1, 2, 3, 4, 5].slice(0, Q.ids.length - 1).map(n => S.songs[Q.ids[(Q.at + n) % Q.ids.length]]).filter(Boolean).map(x => `<li>${esc(x.t)}</li>`).join('')}</ol></div>` : ''}`);
+  sheet(`<header><div><h2 style="overflow-wrap:anywhere">${esc(s.t)}</h2><p class="small">${esc(facts(s, id))}</p></div>${closeB}</header>${clip(id) ? `<p>SoundCloud stops this one at 30 seconds without Go+, so a tap plays it in full through YouTube's player. Play and Shuffle leave it out.</p>` : ''}<div class="tog" data-song="${id}">${MODES.map(m => { const on = S.modes[m.id].includes(id); return `<button data-a="mode" data-v="${m.id}" aria-pressed="${on}">${m.name}${ic(on ? 'check' : 'plus')}</button>`; }).join('')}</div><div class="acts"><button class="b" data-a="after" data-v="${id}">Play next</button><a class="b" href="https://soundcloud.com/${esc(s.u)}" target="_blank" rel="noopener">${s.f ? 'Get the file' : 'Song on SoundCloud'}</a><a class="b" href="https://soundcloud.com/${esc(artist(s))}" target="_blank" rel="noopener">Uploader</a>${clip(id) ? `<a class="b" href="https://www.youtube.com/watch?v=${esc(tube(id))}" target="_blank" rel="noopener">Video on YouTube</a><button class="b" data-a="untube" data-v="${id}">Wrong video</button>` : ''}</div>${id === now && Q.kind === 'sc' && Q.ids.length > 1 ? `<div><h2>Up next</h2><ol class="up5">${[1, 2, 3, 4, 5].slice(0, Q.ids.length - 1).map(n => S.songs[Q.ids[(Q.at + n) % Q.ids.length]]).filter(Boolean).map(x => `<li>${esc(x.t)}</li>`).join('')}</ol></div>` : ''}`);
 }
 function spSheet(id) {
   const s = P.songs[id], t = whole(id), x = S.songs[t], v = !t && tube(id), q = encodeURIComponent(s.t.replace(/(\S)\s*[([].*$/, '$1') + ' ' + s.a.split(', ')[0]);
@@ -1127,7 +1133,7 @@ const DO = {
   open: v => { if (v.startsWith('sp:') && spList(v)) { (S.used ??= {})[v.slice(3)] = Date.now(); save(); } if (v.startsWith('sp:')) warmTube(); go({tab:'home', set:v}); warm(keyOf(v) || (iphone && v.startsWith('sp:') ? Object.entries(Object.values(homes(real(idsOf(v)))).reduce((n, k) => (k && (n[k] = (n[k] || 0) + 1), n), {})).sort((a, b) => b[1] - a[1])[0]?.[0] : '')); },
   src: v => { S.prefs.src = v; if (v === 'sp') warmTube(); V = {...V, more:0, chip:v === 'sp' ? 'sp' : 'all'}; save(); paint(); $('#view').scrollTop = 0; $(`[data-a=src][data-v=${v}]`)?.focus({preventScroll:true}); },
   untwin: v => { (S.twins ??= {})[v] = ''; T.delete(v); save(); $('#sheet').close(); paint(); toast('Taken away. Paste another link for that song any time.'); },
-  untube: v => { (S.yt ??= {})[v] = ''; if (now === v && act === tubeDeck) tubeDeck.hush(); save(); $('#sheet').close(); paint(); toast('Taken away. Paste another link for that song any time.'); },
+  untube: v => { (S.yt ??= {})[v] = ''; if (now === v && act === tubeDeck) tubeDeck.hush(); save(); $('#sheet').close(); paint(); toast(spot(v) ? 'Taken away. Paste another link for that song any time.' : 'Taken away. It is a 30-second preview again.'); },
   full: () => { if (!now || full) return; setFull(true); if (!preview) try { history.pushState({full:1}, ''); } catch {} },
   go: v => { if (Q.from === v && now && act) return toggle(); if (!sample && (v === 'daily' && S.daily?.key !== dayKey() || v === 'weekly' && S.weekly?.key !== weekKey())) return go({tab:'home', set:v}); const ids = real(idsOf(v)); if (!ids.length) return DO.open(v);
     playSet(ids, null, v, {shuffle:v !== 'daily' && v !== 'weekly', key:keyOf(v)});
