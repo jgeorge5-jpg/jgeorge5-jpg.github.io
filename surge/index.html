@@ -60,6 +60,9 @@ input::placeholder{color:var(--mid);opacity:1;font-weight:500}
 <symbol id="i-files" viewBox="0 0 24 24"><path d="M9 17.500V5.500l10-2v12"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></symbol>
 <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 5H4.500v14.500H19V14M13.500 4h6.500v6.500M20 4l-9.500 9.500"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.500 12.500 5 5 10-11"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M3.500 9.500v5H7l5 4.500V5L7 9.500zM15.500 9a4.300 4.300 0 0 1 0 6M18 6.300a8.200 8.200 0 0 1 0 11.400"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3.500 9.500v5H7l5 4.500V5L7 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.300A8.300 8.300 0 1 1 9.700 4a6.600 6.600 0 0 0 10.300 10.300z"/></symbol>
 </svg>
 
 <style>
@@ -140,9 +143,10 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--red);backgr
 #ctl .main{width:52px;height:52px;border-radius:50%;background:var(--red);color:#fff}#ctl .main .i{margin-left:2px}#ctl .main.on .i{margin:0}#ctl .off{color:var(--mid);opacity:.75}
 #ctl .one{position:relative}#ctl .one::after{content:"1";position:absolute;right:3px;top:3px;width:17px;height:17px;border-radius:50%;background:var(--red);color:#fff;font:900 12px/17px var(--text);text-align:center}
 #ctl .wait .i{animation:wait 1s linear infinite}@keyframes wait{50%{opacity:.25}}
+#mix{display:flex;align-items:center;gap:6px;padding:0 10px 4px;max-width:620px;margin-inline:auto}#mix input{flex:1}#mix .b{min-height:40px;padding:2px 10px;font-size:14px;border-width:2px;gap:5px;white-space:nowrap}#mix .b .i{width:20px;height:20px}#mix .b.on{background:var(--ink);color:var(--paper)}.first #mix{display:none}
 #tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--hair)}
 #tabs button{display:flex;align-items:center;justify-content:center;gap:7px;height:50px;border:0;background:none;font-weight:700;color:var(--mid)}#tabs [aria-current=page]{color:var(--ink);font-weight:900}#tabs [aria-current=page] .i{stroke-width:3.400}
-@media(min-width:820px){#dock{display:grid;grid-template:"d d" auto "n n" auto "t c" auto/1fr 1fr}#deck{grid-area:d}#nudge{grid-area:n}#ctl{grid-area:c;width:100%}#tabs{grid-area:t;border:0;align-items:center}}
+@media(min-width:820px){#dock{display:grid;grid-template:"d d" auto "n n" auto "t c" auto "t m" auto/1fr 1fr}#deck{grid-area:d}#nudge{grid-area:n}#ctl{grid-area:c;width:100%}#mix{grid-area:m;width:100%}#tabs{grid-area:t;border:0;align-items:center}}
 dialog{width:min(560px,100%);max-width:100%;max-height:88dvh;margin:auto auto 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));border:4px solid var(--ink);border-bottom:0;background:var(--paper);color:var(--ink);overflow-y:auto}
 dialog::backdrop{background:rgb(0 0 0/.55)}dialog[open]{animation:up .18s ease-out}@keyframes up{from{transform:translateY(40px)}}
 .sh{display:grid;gap:14px}.sh form{display:grid;gap:10px}.sh label{font-weight:900}.up5{margin:6px 0 0;padding-left:22px;line-height:1.5}.sh header{display:flex;gap:10px;align-items:start}.sh header>div{flex:1}.sh header .sq{margin:-8px -8px 0 0}
@@ -156,6 +160,7 @@ dialog::backdrop{background:rgb(0 0 0/.55)}dialog[open]{animation:up .18s ease-o
   <div id="deck">
     <div class="d" id="dMain"></div>
     <div class="d" id="dSide"></div>
+    <div class="d" id="dSpare"></div>
     <div class="d" id="dSolo"></div>
     <div class="d" id="dFile"><div>
       <span class="th" id="fArt"></span>
@@ -166,6 +171,7 @@ dialog::backdrop{background:rgb(0 0 0/.55)}dialog[open]{animation:up .18s ease-o
   </div>
   <p id="nudge" hidden><svg class="i l" aria-hidden="true"><use href="#i-up"/></svg><span></span><button class="sq" data-a="nudgeoff" aria-label="Close tip"><svg class="i l" aria-hidden="true"><use href="#i-x"/></svg></button></p>
   <div id="ctl"></div>
+  <div id="mix"><button class="sq" data-a="mute" id="muteB"></button><input type="range" id="vol" min="0" max="100" step="1" value="100" aria-label="Volume"><button class="b" data-a="sleep" id="sleepB"></button></div>
   <nav id="tabs" aria-label="Sections"></nav>
 </section>
 <dialog id="sheet" aria-label="Options"></dialog>
@@ -199,7 +205,7 @@ const MODES = [
   {id:'gym', name:'Gym', word:'hardstyle, tren, rage, gym, workout, zyzz'}, {id:'focus', name:'Focus', word:'slowed, reverb, lofi, ambient, instrumental'},
   {id:'reset', name:'Reset', word:'goku, vegeta, naruto, asta, eren, griffith, guts, solo leveling'}, {id:'morning', name:'Morning', word:'motivation, speech, goggins, discipline'}];
 const blank = () => ({v:1, me:null, songs:{}, likes:[], added:[], lists:[], gone:[], modes:{gym:[], focus:[], reset:[], morning:[]},
-  plays:{}, daily:null, weekly:null, prefs:{shuffle:false, repeat:'all', mini:false, skipAds:false}});
+  plays:{}, daily:null, weekly:null, prefs:{shuffle:false, repeat:'all', mini:false, skipAds:false, vol:100, mute:false}});
 const shape = o => { const b = blank(); if (!o || o.v !== 1) return b; const s = {...b, ...o}; s.lists = s.lists.map(l => ({at:0, ...l, ids:l.ids || []})); s.modes = {...b.modes, ...o.modes}; s.prefs = {...b.prefs, ...o.prefs}; return s; };
 let S = blank(), saveT, sample = false, loaded = false, roomy = false;
 /* Phones stop localStorage at about 2.5 million letters, which is some 10,000 songs. So a bigger library lives in IndexedDB
@@ -288,20 +294,29 @@ async function resolve(text) {
 }
 
 const iphone = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const TIP = "Tap play in SoundCloud's player above. If it offers its app, pick Listen in browser.";
-/* One visible player frame. main holds the Likes, side holds a playlist, solo holds a single song.
-   heard turns true at the first song a frame plays. On an iPhone nothing may tell a frame to play before that. */
+const TIP = "Tap play in SoundCloud's player above. If it offers its app, pick Listen in browser.", GO = 'Ready. Tap play.';
+/* An iPhone only starts sound inside a tap. Surge sends its order to SoundCloud's player while the tap is still happening,
+   which counts as the tap there too. If music follows, this phone plays with one tap (prefs.tap 'y'). If none follows, the
+   phone wants the tap on SoundCloud's own button, and Surge points to it from then on ('n'). */
+let proof, frameTap = 0;
+addEventListener('blur', () => setTimeout(() => { if (document.activeElement?.tagName === 'IFRAME') frameTap = Date.now(); }));
+/* Music within four seconds of the order proves it. Two misses in a row, or one on a phone that never proved it, and Surge
+   stops trying for a day (tapOff), so nobody waits four seconds for a tip every time. */
+const tapOff = () => S.prefs.tap === 'n' && Date.now() - (S.prefs.tapAt || 0) < 864e5;
+const prove = d => { clearTimeout(proof); if (!iphone || d.heard) return; d.proving = true; proof = setTimeout(() => { d.proving = false; if (d !== act || d.heard) return; S.prefs.miss = (S.prefs.miss || 0) + 1; if (S.prefs.tap !== 'y' || S.prefs.miss > 1) { S.prefs.tap = 'n'; S.prefs.tapAt = Date.now(); } save(); d.w.pause(); waiting = false; ctl(); nudge(TIP); }, 4000); };
+/* One visible player frame. main holds the Likes, side holds a playlist, spare holds the playlist on screen, solo holds a
+   single song. heard turns true at the first song a frame plays. tried: when Surge last sent a frame its order inside a tap. */
 class Deck {
-  constructor(sel) { this.el = $(sel); this.key = ''; this.w = null; this.at = new Map(); this.ready = this.heard = false; }
+  constructor(sel) { this.el = $(sel); this.key = ''; this.w = null; this.at = new Map(); this.ready = this.heard = false; this.tried = 0; }
   open(url, auto) {
-    this.key = url; this.ready = this.heard = false; this.at.clear();
+    this.key = url; this.ready = this.heard = this.proving = false; this.tried = 0; this.at.clear();
     const f = document.createElement('iframe'); f.title = 'SoundCloud player'; f.allow = 'autoplay; encrypted-media'; f.src = frameSrc(url, auto);
     this.el.replaceChildren(f);
     const w = this.w = SC.Widget(f), E = SC.Widget.Events;
     return new Promise(ok => {
-      w.bind(E.READY, () => { if (this.w === w) { this.ready = true; ok(true); } });
+      w.bind(E.READY, () => { if (this.w === w) { this.ready = true; setVol(); ok(true); } });
       w.bind(E.ERROR, () => { if (this.w === w) { ok(false); onError(this); } });
-      w.bind(E.PLAY, () => { if (this.w === w) { this.heard = true; onPlay(this); } });
+      w.bind(E.PLAY, () => { if (this.w !== w) return; if (this.proving) { this.proving = false; clearTimeout(proof); if (this.tried > frameTap) { S.prefs.tap = 'y'; S.prefs.miss = 0; save(); } } this.heard = true; onPlay(this); });
       w.bind(E.PAUSE, () => this.w === w && onPause(this));
       w.bind(E.FINISH, () => this.w === w && onFinish(this));
       w.bind(E.PLAY_PROGRESS, e => this.w === w && onProgress(this, e));
@@ -310,13 +325,14 @@ class Deck {
   }
   index(list) { list.forEach((x, i) => x?.id && x.title && this.at.set(String(x.id), i)); }
   has(id) { return this.ready && this.at.has(id); }
-  hush() { if (this.heard) this.w.pause(); }
-  async jump(id) { const w = this.w; w.skip(this.at.get(id)); await nap(500); if (this.w === w && want?.id === id) w.play(); }
-  async single(id) {
+  hush() { if (this.heard || this.tried) this.w.pause(); }
+  /* skip starts the song by itself, and it leaves at once, inside the tap. play is a second try for a slow player. */
+  jump(id) { const w = this.w; if (!this.heard) { this.tried = Date.now(); prove(this); } w.skip(this.at.get(id)); setTimeout(() => { if (this.w === w && want?.id === id && (this.heard || !iphone)) w.play(); }, 700); }
+  single(id) {
     const url = 'https://soundcloud.com/' + S.songs[id].u;
     if (!this.w || !this.ready) return this.open(url, !iphone);
-    this.key = url; this.heard = false; this.at.clear();
-    this.w.load(url, {auto_play:!iphone, color:'e4002b', hide_related:true, show_comments:false, show_reposts:false, show_teaser:false, show_artwork:false});
+    this.key = url; this.heard = false; this.tried = 0; this.at.clear();
+    return new Promise(ok => { this.w.load(url, {auto_play:!iphone, color:'e4002b', hide_related:true, show_comments:false, show_reposts:false, show_teaser:false, show_artwork:false, callback:() => { setVol(); ok(true); }}); setTimeout(() => ok(false), 12000); });
   }
   /* Reads the list while SoundCloud is still filling it. Ends when it stops growing and every song has a title. */
   async read(step, gap = 650) {
@@ -332,7 +348,10 @@ class Deck {
     return null;
   }
 }
-const main = new Deck('#dMain'), side = new Deck('#dSide'), solo = new Deck('#dSolo'), DECKS = [main, side, solo];
+const main = new Deck('#dMain'), solo = new Deck('#dSolo'); let side = new Deck('#dSide'), spare = new Deck('#dSpare'); const DECKS = [main, side, spare, solo];
+/* Opens a playlist's player as soon as its page is on screen, so a tap on one of its songs goes straight to it */
+function warm(key) { if (sc !== 'on' || sample || !key || side.key === key || spare.key === key) return; spare.open(key).then(ok => ok && spare.key === key && spare.read()); }
+const trade = () => { [side, spare] = [spare, side]; };
 
 /* Looks at one public list through a hidden copy of the same player. SoundCloud sends lists in batches with pauses of a
    second or two, so calm is how many equal readings in a row (450 ms apart) count as the end. A playlist gives every song's
@@ -567,7 +586,10 @@ function playSet(ids, first, from, opt = {}) {
   if (!ids.length) return toast('Nothing here can play yet.');
   if (opt.shuffle !== undefined) S.prefs.shuffle = opt.shuffle;
   const base = ids, home = iphone && !opt.key && opt.kind !== 'file' ? homes(ids) : null; let at = 0;
-  if (S.prefs.shuffle) { if (!first && opt.key && opt.key !== side.key) first = mix(ids.slice(0, 4))[0]; ids = together(first ? [first, ...mix(ids.filter(i => i !== first))] : mix(ids), home, first); }
+  if (opt.key && spare.key === opt.key && side.key !== opt.key) trade();
+  if (S.prefs.shuffle) { const picked = !!first; if (!first && opt.key && opt.key !== side.key) first = mix(ids.slice(0, 4))[0]; ids = together(first ? [first, ...mix(ids.filter(i => i !== first))] : mix(ids), home, first);
+    /* On an iPhone the first song has to be one SoundCloud's player has already listed, or the tap is spent on waiting */
+    if (iphone && !picked && opt.kind !== 'file') { const d = i => { const k = opt.key || home?.[i] || ''; return k ? side.key === k && side.has(i) : main.has(i); }, k = ids.findIndex(d); if (k > 0) ids = [...ids.slice(k), ...ids.slice(0, k)]; } }
   else { ids = together(ids, home); at = first ? ids.indexOf(first) : 0; }
   const pl = S.lists.find(l => 'list:' + l.key === from); if (pl) pl.used = Date.now();
   Q = {ids, base, at, from, home, kind:opt.kind || 'sc', key:opt.key || ''};
@@ -594,38 +616,42 @@ async function start(id) {
   if (sc === 'wait') return toast('Still opening SoundCloud. Try again in a second.');
   now = id; waiting = true; want = {id, tries:0}; mark();
   clearTimeout(nudgeT);
-  const tip = () => { if (want?.id === id) { waiting = false; ctl(); nudge(TIP); } };
+  const tip = t => { if (want?.id === id) { waiting = false; ctl(); nudge(typeof t === 'string' ? t : TIP); } };
   const use = d => { setDeck(d); hushAll(d); };
-  const jump = d => { use(d); iphone && !d.heard ? tip() : d.jump(id); };
-  const alone = () => { use(solo); solo.single(id); if (iphone) tip(); };
+  const jump = d => { use(d); if (iphone && !d.heard && tapOff()) return tip(); d.jump(id); };
+  const alone = () => { use(solo); const p = solo.single(id); if (iphone) Promise.resolve(p).then(() => tip(tapOff() ? TIP : GO)); };
   /* A playlist can only jump to songs whose titles it has loaded, about 18 a second. So the first song plays on its own
      and the playlist opens behind it. An iPhone needs a tap in every new player, so there the playlist itself opens at once. */
-  const from = keyFor(id), load = !!from && side.key !== from;
+  const from = keyFor(id); if (from && spare.key === from && side.key !== from) trade();
+  const load = !!from && side.key !== from;
   if (load && iphone) {
     use(side);
     if (await side.open(from)) { side.read(); for (let n = 0; n < 70 && !side.has(id) && want?.id === id; n++) await nap(400); }
     if (want?.id !== id) return;
-    side.has(id) ? jump(side) : alone();
+    side.has(id) ? tip(tapOff() ? TIP : GO) : alone();      // the tap is long over, so it takes one more, on Surge's own play button
+    return;
   } else {
     const d = (load ? [main] : from ? [side, main] : [main, side]).find(x => x.has(id));
     d ? jump(d) : alone();
     if (load) side.open(from).then(ok => ok && side.read());
   }
-  nudgeT = setTimeout(tip, main.has(id) || side.has(id) ? 3200 : 5500);
+  if (!iphone) nudgeT = setTimeout(tip, main.has(id) || side.has(id) ? 3200 : 5500);
 }
 const hushAll = d => { for (const o of DECKS) if (o !== d) o.hush(); };
 const nextId = () => Q.ids[(Q.at + 1) % Q.ids.length];
 /* True when SoundCloud's player will move to the right song without help, which also works with the screen off */
-const byItself = d => S.prefs.repeat !== 'one' && Q.at + 1 < Q.ids.length && d.at.get(nextId()) === d.at.get(now) + 1;
+const byItself = d => !S.sleep?.song && S.prefs.repeat !== 'one' && Q.at + 1 < Q.ids.length && d.at.get(nextId()) === d.at.get(now) + 1;
 function step(n, auto) {
   if (!Q.ids.length) return;
+  if (auto && S.sleep?.song) return sleepNow();
   if (auto && S.prefs.repeat === 'one') return start(now);
   let at = Q.at + n;
   if (at >= Q.ids.length) { if (auto && S.prefs.repeat === 'off') { over = Date.now(); return act?.w?.pause(); } if (S.prefs.shuffle) Q.ids = together(mix(Q.base), Q.home); at = 0; }
   if (at < 0) at = Q.ids.length - 1;
   /* On an iPhone a song still loading would ask for another tap, so one that is ready goes first */
   const from = keyFor(Q.ids[at]);
-  if (iphone && from && side.key === from && !side.has(Q.ids[at])) { const k = Q.ids.findIndex((x, i) => i > at && keyFor(x) === from && side.has(x)); if (k > 0) [Q.ids[at], Q.ids[k]] = [Q.ids[k], Q.ids[at]]; }
+  const d = from ? side.key === from && side : main;
+  if (iphone && Q.kind === 'sc' && d && !d.has(Q.ids[at])) { const k = Q.ids.findIndex((x, i) => i > at && keyFor(x) === from && d.has(x)); if (k > 0) [Q.ids[at], Q.ids[k]] = [Q.ids[k], Q.ids[at]]; }
   Q.at = at; start(Q.ids[at]);
 }
 function onPlay(d) {
@@ -636,7 +662,7 @@ function onPlay(d) {
     if (want && want.id !== id && d === act && d.has(want.id) && want.tries < 3) { want.tries++; d.w.skip(d.at.get(want.id)); return; }
     if (over && d === act && id !== now && Date.now() - over < 4000) return d.w.pause();   // SoundCloud moving on by itself after the last song
     if (d !== act) { hushAll(d); setDeck(d); }
-    want = null; waiting = false; playing = true; cut = null; nudge('');
+    want = null; waiting = false; playing = true; cut = null; nudge(''); setVol();
     if (!S.songs[id]) { const p = pack(s); if (p) S.songs[id] = p; }
     if (id !== now) { now = id; counted = null; }
     const at = Q.ids.indexOf(id); if (at >= 0) Q.at = at; else if (d === main) { Q = {ids:usable(S.likes), base:usable(S.likes), at:S.likes.indexOf(id), from:'all', kind:'sc', key:''}; }
@@ -650,6 +676,7 @@ function onProgress(d, e) {
   if (d !== act || want || !now) return;
   const s = S.songs[now]; if (!s) return;
   if (!playing) truth(d);
+  if (S.sleep?.at && Date.now() >= S.sleep.at - 20000) sleepTick();
   if (counted !== now && e.currentPosition > Math.min(20000, s.d * 500)) { counted = now; const p = S.plays[now] || {n:0}; S.plays[now] = {n:p.n + 1, at:Date.now()}; save(); }
   if (cut !== now && s.d * 1000 - e.currentPosition < 500 && !byItself(d)) { cut = now; step(1, true); }
 }
@@ -660,10 +687,44 @@ function toggle() {
   if (!now) { const ids = allIds(); return ids.length ? playSet(ids, null, 'all', {shuffle:true}) : go({tab:'home', set:null}); }
   if (!act?.w) return start(now);
   if (over) { Q.at = 0; return start(Q.ids[0]); }
-  if (iphone && !act.heard) return nudge(TIP);
+  if (iphone && !act.heard) {
+    if (tapOff()) return nudge(TIP);
+    nudge(''); waiting = true; ctl();
+    if (want && act.has(want.id)) act.jump(want.id); else { act.tried = Date.now(); prove(act); act.w.play(); }
+    return;
+  }
   act.w.toggle();
   if (!playing) { clearTimeout(nudgeT); nudgeT = setTimeout(() => { if (!playing) nudge(TIP); }, 2500); }
 }
+
+/* ------------------------------------------------------ volume and sleep */
+/* An iPhone gives volume to its side buttons only: a page can ask, and nothing changes. canVol is false there. */
+const canVol = (() => { try { const a = new Audio(); a.volume = .5; return a.volume === .5; } catch { return false; } })();
+let fade = 1, sleepT, volDrag = false;
+const volNow = () => Math.round((S.prefs.mute ? 0 : S.prefs.vol ?? 100) * fade);
+function setVol() { const v = volNow(); for (const d of DECKS) if (d.w && d.ready) try { d.w.setVolume(v); } catch {} const a = $('#aud'); try { a.volume = v / 100; } catch {} }
+function mixer() {
+  const p = S.prefs, s = S.sleep, left = s?.at ? Math.max(0, s.at - Date.now()) : 0, b = $('#muteB'), v = $('#vol'), z = $('#sleepB');
+  b.innerHTML = ic(p.mute ? 'mute' : 'vol'); b.ariaLabel = p.mute ? 'Sound on' : 'Mute'; b.ariaPressed = !!p.mute; b.hidden = !canVol; b.classList.toggle('off', !!p.mute);
+  if (!volDrag) v.value = p.mute ? 0 : p.vol ?? 100; v.disabled = !canVol; v.title = canVol ? '' : 'On an iPhone only the side buttons set volume';
+  z.innerHTML = ic('moon') + `<span>${s?.at ? (left > 6e4 ? Math.ceil(left / 6e4) + ' min' : 'under a minute') : s?.song ? 'After this song' : 'Sleep'}</span>`; z.ariaLabel = 'Sleep timer' + (s ? ', on' : ''); z.classList.toggle('on', !!s);
+}
+const pauseAll = () => { for (const d of DECKS) if (d.w && (d.heard || d.tried)) d.w.pause(); $('#aud').pause(); want = null; waiting = false; playing = false; };
+function sleepNow() { S.sleep = null; clearTimeout(sleepT); pauseAll(); fade = 1; setVol(); save(); ctl(); live(); toast('Sleep timer: the music has stopped.'); }
+/* Counts down by the clock, not by ticks, so a phone that slows a hidden page down still stops on time. The last 20 seconds fade. */
+function sleepTick() {
+  clearTimeout(sleepT); const s = S.sleep; if (!s?.at) return mixer();
+  const left = s.at - Date.now(); if (left <= 0) return sleepNow();
+  if (left < 20000 && canVol) { fade = Math.max(.04, left / 20000); setVol(); }
+  sleepT = setTimeout(sleepTick, left < 21000 ? 500 : Math.min(left - 20000, 15000)); mixer();
+}
+function sleepSet(v) { const m = +v; S.sleep = v === 'song' ? (now ? {song:now} : null) : m > 0 ? {at:Date.now() + m * 6e4, min:m} : null; fade = 1; setVol(); save(); sleepTick(); }
+function sleepSheet() {
+  const s = S.sleep, left = s?.at ? Math.max(0, s.at - Date.now()) : 0;
+  sheet(`<header><div><h2>Sleep timer</h2><p class="small">${s?.at ? `The music stops in ${left > 6e4 ? Math.ceil(left / 6e4) + ' minutes' : 'under a minute'}.` : s?.song ? 'The music stops when this song ends.' : 'Pick when the music stops.'}${canVol ? ' It fades out over the last 20 seconds.' : ''}</p></div>${closeB}</header><div class="tog">${[15, 30, 45, 60, 90].map(m => `<button data-a="sleepin" data-v="${m}" aria-pressed="${s?.min === m}">${m} minutes</button>`).join('')}<button data-a="sleepin" data-v="song" aria-pressed="${!!s?.song}"${now ? '' : ' disabled'}>End of this song</button></div>${s ? `<div class="acts"><button class="b" data-a="sleepin" data-v="0">Turn the timer off</button></div>` : ''}`);
+}
+setInterval(() => S.sleep?.at && sleepTick(), 20000);
+addEventListener('visibilitychange', () => S.sleep?.at && sleepTick());
 
 /* --------------------------------------------------------- your own files */
 const F = {list:[], url:{}, ok:true};
@@ -717,7 +778,7 @@ function playFile(id) {
 { const a = $('#aud'), sk = $('#fSeek'); let drag = false;
   a.onplay = () => { playing = true; waiting = false; ctl(); live(); }; a.onpause = () => { if (act?.file) { playing = false; ctl(); live(); } };
   a.onended = () => step(1, true);
-  a.ontimeupdate = () => { if (!drag && a.duration) { sk.value = a.currentTime / a.duration * 1000; $('#fPos').textContent = clock(a.currentTime); } };
+  a.ontimeupdate = () => { if (S.sleep?.at && Date.now() >= S.sleep.at - 20000) sleepTick(); if (!drag && a.duration) { sk.value = a.currentTime / a.duration * 1000; $('#fPos').textContent = clock(a.currentTime); } };
   sk.oninput = () => { drag = true; $('#fPos').textContent = clock(sk.value / 1000 * (a.duration || 0)); }; sk.onchange = () => { drag = false; if (a.duration) a.currentTime = sk.value / 1000 * a.duration; }; }
 
 /* ----------------------------------------------------------- the drawings */
@@ -815,7 +876,7 @@ function setPage(id) {
     body = pl && !pl.at ? `<p class="note">${sc === 'off' ? "SoundCloud can't be reached, so this playlist can't come over yet." : failed[pl.key] > 1 && !busy.has(pl.key) ? 'SoundCloud would not open this playlist outside its own app.' : 'Bringing this playlist over…'}</p>` : list(ids);
   }
   const clips = ids.filter(i => S.songs[i].y === 'S').length, size = !ids.length ? pl && !pl.at ? '' : 'No songs yet.' : many(ids.length, 'song') + (clips && clips < ids.length ? `. ${clips === 1 ? '1 is a 30-second preview' : num(clips) + ' are 30-second previews'} without SoundCloud Go+, so Play skips ${clips === 1 ? 'it' : 'them'}.` : clips ? '. All of them are 30-second previews without SoundCloud Go+.' : '');
-  const about = {daily:'New uploads from artists in your likes. Changes every day.' + (iphone ? ' iPhones ask for a tap before each of these, because each one is its own SoundCloud page.' : ''), weekly:S.weekly?.by ? `Songs ${S.weekly.by} has liked and you haven't. Changes on Mondays.` : 'Songs that an artist you like has liked. Changes on Mondays.'}[id];
+  const about = {daily:'New uploads from artists in your likes. Changes every day.' + (iphone ? ' On an iPhone each of these takes a second tap on play, because each one is its own SoundCloud page.' : ''), weekly:S.weekly?.by ? `Songs ${S.weekly.by} has liked and you haven't. Changes on Mondays.` : 'Songs that an artist you like has liked. Changes on Mondays.'}[id];
   return `<div class="head">${NAMES[id] ? `<div class="${cls}">${art(id)}</div>` : ''}<h1>${esc(nameOf(id))}</h1>${about ? `<p>${esc(about)}</p>` : `<p>${size}</p>`}${acts}</div>${body}`;
 }
 /* Liked songs that have any of these words, split by commas. A word counts where it starts, so tren does not find strength. */
@@ -847,7 +908,7 @@ function paint() {
 function ctl() {
   const p = S.prefs;
   $('#ctl').innerHTML = `<button class="sq${p.shuffle ? '' : ' off'}" data-a="shuffle" aria-label="Shuffle" aria-pressed="${p.shuffle}">${ic('shuffle')}</button><button class="sq${p.repeat === 'off' ? ' off' : ''}${p.repeat === 'one' ? ' one' : ''}" data-a="repeat" aria-label="Repeat: ${p.repeat}">${ic('repeat')}</button><button class="sq" data-a="prev" aria-label="Previous song">${ic('prev', 0)}</button><button class="sq main${playing ? ' on' : ''}${waiting ? ' wait' : ''}" data-a="toggle" aria-label="${playing ? 'Pause' : 'Play'}">${ic(playing ? 'pause' : 'play', 0)}</button><button class="sq" data-a="next" aria-label="Next song">${ic('next', 0)}</button><button class="sq" data-a="nowsong" aria-label="Add this song to a mode"${now && S.songs[now] ? '' : ' disabled style="opacity:.3"'}>${ic('plus')}</button><button class="sq" data-a="mini" aria-label="${p.mini ? 'Show' : 'Shrink'} the player" aria-pressed="${p.mini}">${ic(p.mini ? 'up' : 'down')}</button>`;
-  $('#dock').classList.toggle('mini', p.mini && $('#nudge').hidden);
+  $('#dock').classList.toggle('mini', p.mini && $('#nudge').hidden); mixer();
 }
 const mark = () => { for (const li of $('#view').querySelectorAll('li[data-id]')) li.classList.toggle('on', !!now && (li.dataset.t || li.dataset.id) === now); ctl(); live(); };
 const live = () => { for (const e of document.querySelectorAll('[data-p]')) { const on = playing && Q.from === e.dataset.p; e.classList.toggle('live', on); const g = e.querySelector('.go'); if (g) { g.classList.toggle('on', on); g.innerHTML = ic(on ? 'pause' : 'play', 0); g.ariaLabel = (on ? 'Pause ' : 'Play ') + NAMES[e.dataset.p]; } } };
@@ -876,6 +937,7 @@ function settings() {
   ${S.me ? `<div class="ln"><div><b>${esc(S.me.name)}</b><p class="small">${many(S.likes.length, 'liked song')}${S.me.at ? ', checked ' + new Date(S.me.at).toLocaleString('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : ''}</p></div><button class="b" data-a="recheck">Check now</button></div>` : ''}
   ${P ? `<div class="ln"><div><b>Spotify</b><p class="small">${many(P.liked.length, 'liked song')} and ${many(P.lists.length, 'playlist')}, copied ${new Date(P.made).toLocaleDateString('en-US', {month:'short', day:'numeric'})}. ${num(spAll().filter(whole).length)} of ${many(spAll().length, 'song')} play here.</p></div></div>` : ''}
   ${!sample && outLink() ? `<div class="ln"><div><b>Your link</b><p class="small">Opens Surge with your likes${S.lists.some(l => !l.as) ? ' and playlists' : ''} on any phone or computer.</p></div><button class="b" data-a="mylink">Copy</button></div>` : ''}
+  ${iphone ? `<div class="ln"><div><b>One tap to play</b><p class="small">${tapOff() ? "This iPhone wanted the tap on SoundCloud's own play button, so Surge points you to it. It tries again tomorrow." : S.prefs.tap === 'y' ? 'Works on this iPhone.' : 'Not tried on this iPhone yet.'}</p></div>${tapOff() ? `<button class="b" data-a="retap">Try again</button>` : ''}</div>` : ''}
   <div class="ln"><div><b id="adL">Skip ad-supported songs</b><p class="small">SoundCloud marks ${many(ads, 'of your songs').replace(/ss$/, 's')} this way. Play and Shuffle leave them out.</p></div><button class="sw" role="switch" aria-labelledby="adL" aria-checked="${S.prefs.skipAds}" data-a="ads"></button></div>
   ${sample ? '' : `<div class="ln"><div><b>Backup</b><p class="small">Holds your song list, modes and play counts. Save it to Google Drive from the share menu. Audio files are not in it.</p><div class="acts" style="padding-top:8px"><button class="b" data-a="backup">Save backup</button><button class="b" data-a="restore">Restore</button></div></div></div>
   <div class="ln"><div><b>Start over</b><p class="small">Clears the songs, modes and counts from this device. Files stay.</p></div><button class="b" data-a="wipe">Clear</button></div>`}
@@ -890,7 +952,7 @@ async function backup() {
 /* ----------------------------------------------------------------- taps */
 const DO = {
   tab: v => go({tab:v, set:null}), back: () => { if (history.state?.s) history.back(); else out(); },
-  open: v => { if (v.startsWith('sp:') && spList(v)) { (S.used ??= {})[v.slice(3)] = Date.now(); save(); } go({tab:'home', set:v}); },
+  open: v => { if (v.startsWith('sp:') && spList(v)) { (S.used ??= {})[v.slice(3)] = Date.now(); save(); } go({tab:'home', set:v}); warm(keyOf(v) || (iphone && v.startsWith('sp:') ? Object.entries(Object.values(homes(real(idsOf(v)))).reduce((n, k) => (k && (n[k] = (n[k] || 0) + 1), n), {})).sort((a, b) => b[1] - a[1])[0]?.[0] : '')); },
   src: v => { S.prefs.src = v; V = {...V, more:0, chip:v === 'sp' ? 'sp' : 'all'}; save(); paint(); $('#view').scrollTop = 0; $(`[data-a=src][data-v=${v}]`)?.focus({preventScroll:true}); },
   untwin: v => { (S.twins ??= {})[v] = ''; T.delete(v); save(); $('#sheet').close(); paint(); toast('Taken away. That song opens in Spotify now.'); },
   go: v => { if (Q.from === v && now && act) return toggle(); if (!sample && (v === 'daily' && S.daily?.key !== dayKey() || v === 'weekly' && S.weekly?.key !== weekKey())) return go({tab:'home', set:v}); playSet(real(idsOf(v)), null, v, {shuffle:v !== 'daily' && v !== 'weekly', key:keyOf(v)}); },
@@ -904,6 +966,9 @@ const DO = {
   shuffle: () => { S.prefs.shuffle = !S.prefs.shuffle; if (Q.ids.length && now) { const base = Q.base || Q.ids; Q.ids = S.prefs.shuffle ? together([now, ...mix(base.filter(i => i !== now))], Q.home, now) : together(base, Q.home); Q.at = Math.max(0, Q.ids.indexOf(now)); } save(); ctl(); toast(S.prefs.shuffle ? 'Shuffle on.' : 'Shuffle off.'); },
   repeat: () => { S.prefs.repeat = {all:'one', one:'off', off:'all'}[S.prefs.repeat]; save(); ctl(); toast({all:'Repeats the list.', one:'Repeats this song.', off:'Stops at the end of the list.'}[S.prefs.repeat]); },
   mini: () => { S.prefs.mini = !S.prefs.mini; save(); ctl(); }, nudgeoff: () => nudge(''),
+  mute: () => { S.prefs.mute = !S.prefs.mute; if (!S.prefs.mute && !S.prefs.vol) S.prefs.vol = 60; setVol(); save(); mixer(); },
+  sleep: sleepSheet, sleepin: v => { sleepSet(v); $('#sheet').close(); toast(S.sleep?.at ? `The music stops in ${S.sleep.min} minutes.` : S.sleep?.song ? 'The music stops after this song.' : 'Sleep timer off.'); },
+  retap: () => { delete S.prefs.tap; delete S.prefs.miss; save(); settings(); },
   chip: v => { V.chip = v; for (const b of document.querySelectorAll('.chips button')) b.ariaPressed = b.dataset.v === v; $('#res').innerHTML = results(); watch(); },
   free: () => go({tab:'songs', chip:'free', q:''}),
   other: () => { if (!digging) dig('weekly', (S.weekly?.turn || 0) + 1); },
@@ -928,8 +993,13 @@ addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset
   if (f === 'own' && v) keepOwn(V.set, v);
   if (f === 'twin' && v) useTwin(e.target.dataset.id, v);
   if (f === 'fill') { const m = S.modes[V.set], add = hits(v).filter(i => !m.includes(i)); S.modes[V.set] = [...m, ...add]; V.word = v; save(); paint(); toast(`${many(add.length, 'song')} added to ${NAMES[V.set]}.`); } });
-let qT; addEventListener('input', e => { if (e.target.id === 'q') { V.q = e.target.value; clearTimeout(qT); qT = setTimeout(() => { $('#res').innerHTML = results(); watch(); }, 120); } if (e.target.id === 'word') { V.word = e.target.value; fillLabel(); } });
-addEventListener('keydown', e => { if (e.code === 'Space' && !e.target.closest('input,button,a,dialog')) { e.preventDefault(); toggle(); } });
+let qT; addEventListener('input', e => { if (e.target.id === 'vol') { volDrag = true; S.prefs.vol = +e.target.value; S.prefs.mute = false; setVol(); save(); mixer(); } if (e.target.id === 'q') { V.q = e.target.value; clearTimeout(qT); qT = setTimeout(() => { $('#res').innerHTML = results(); watch(); }, 120); } if (e.target.id === 'word') { V.word = e.target.value; fillLabel(); } });
+addEventListener('change', e => { if (e.target.id === 'vol') volDrag = false; });
+/* Keys on a computer: space plays, N and P move, M mutes, the up and down arrows set volume, / searches */
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input,textarea,dialog')) return; const k = e.key.toLowerCase();
+  if (e.code === 'Space' && !e.target.closest('button,a')) { e.preventDefault(); return toggle(); }
+  if (k === 'n') step(1); else if (k === 'p') step(-1); else if (k === 'm' && canVol) DO.mute(); else if (k === '/') { e.preventDefault(); go({tab:'songs', set:null}); $('#q')?.focus(); }
+  else if ((k === 'arrowup' || k === 'arrowdown') && canVol && !e.target.closest('#view')) { e.preventDefault(); S.prefs.vol = Math.max(0, Math.min(100, (S.prefs.mute ? 0 : S.prefs.vol ?? 100) + (k === 'arrowup' ? 5 : -5))); S.prefs.mute = false; setVol(); save(); mixer(); } });
 $('#pick').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
 $('#pickBackup').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; try { const o = JSON.parse(await f.text()); if (o.v !== 1 || !o.songs) throw 0; S = shape(o); flush(); location.reload(); } catch { toast('That file is not a Surge backup.'); } };
 
@@ -960,7 +1030,7 @@ const booted = loadApi().then(async ok => {
   return ok;
 });
 const open = async kept => {
-  await stored; if (iphone) hold();
+  await stored; if (iphone) hold(); if (S.sleep?.song) S.sleep = null; sleepTick();
   const k = inLink().k; if (needs(k)) await locked(k); else if (S.pack) stamp();
   const l = inLink(); if (S.me && !l.k && !l.u && !l.p.length) stamp();   // so a Home Screen icon made from here brings the songs along
   if (kept?.V) V = {...V, ...kept.V};
