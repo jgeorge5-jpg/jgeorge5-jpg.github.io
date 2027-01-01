@@ -25,14 +25,14 @@ function morph(a,b){
 let SAID='';
 function render(keep,y=0){
   if(keep&&RAF)return;
-  const r=route(), [,p,x]=/^([a-z]+)(?:-(.+))?$/.exec(r), hi=!S.hello;
+  const r=route(), [,p,x]=/^([a-z]+)(?:-(.+))?$/.exec(r), hi=!S.hello&&p!=='add';
   if(!keep){halt();SM='ready'}
   CAL={};
   const html=hi?hello():P[p](x), w=look();
   if(keep){const t=document.createElement('main');t.innerHTML=html;[...M.attributes].forEach(a=>t.setAttribute(a.name,a.value));morph(M,t)}
   else M.innerHTML=html;
   const slot=$('[data-gz]',M);if(slot)slot.replaceWith(GZ);
-  document.body.classList.toggle('helping',p==='help'&&!hi);document.body.classList.toggle('hello',hi);
+  document.body.classList.toggle('helping',p==='help'&&!hi);document.body.classList.toggle('hello',hi);document.body.classList.toggle('solo',p==='add');
   dress(w.o,w.h);showPics();
   const tab=HOMEOF[p]||(TABS.some(t=>t[0]===p)?p:'today');
   $$('#tabs a').forEach(a=>a.dataset.t===tab&&p!=='help'?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));

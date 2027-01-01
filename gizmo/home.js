@@ -191,9 +191,13 @@ P.about=()=>{
 /* ---------- reminders ---------- */
 const TIMES=[['breakfast','Breakfast','07:30'],['gate','Gate check','08:00'],['walk','Walk','08:30'],['stay','Practice “Stay”','17:30'],['dinner','Dinner','18:00'],['teeth','Brush his teeth','20:00'],['heartworm','Heartworm medicine','09:00'],['fleas','Flea and tick medicine','09:00'],['bath','Bath','11:00'],['nails','Trim his nails','15:00']];
 P.reminders=()=>band({h:'Reminders',p:'This app can’t ring, but your calendar can. Pick a time, then add it once.',back:'about',pic:'clock'})+
-  `<div class="page">${TIMES.map(([id,n,at])=>{const c=job(id), t=S.times[id]||at, n1=next(c), d=every(c)===1?(t>pad(now().getHours())+':'+pad(now().getMinutes())?T():plus(T(),1)):n1&&n1>T()?n1:plus(T(),1);
+  `<div class="page">${IOS&&!SAFARI&&LIVE?'<p style="margin-top:22px">iPhone Calendar opens Safari for a moment. Add it there, then come back to me.</p>':''}${TIMES.map(([id,n,at])=>{const c=job(id), t=S.times[id]||at, n1=next(c), d=every(c)===1?(t>pad(now().getHours())+':'+pad(now().getMinutes())?T():plus(T(),1)):n1&&n1>T()?n1:plus(T(),1);
     return `<section class="place"><h3>${esc(n)}</h3><p class="mid">${cap(often(every(c)))}, starting ${ahead(d)}</p><label for="t-${id}" class="small" style="margin-top:8px">Time</label><input type="time" id="t-${id}" value="${t}" data-c="time" data-v="${id}">${calBtns(id,{t:'Gizmo: '+c.n,n:c.hint,d,at:t,rule:rule(every(c))})}</section>`}).join('')}
   <p class="small" style="margin-top:20px">To stop one, delete it in your calendar.</p></div>`;
+/* Safari opens here from a Home Screen app, so this page stands alone: no tabs, nothing to fill in */
+P.add=x=>{const e=unpack(x||'');
+  if(!e)return band({h:'Something’s missing',p:'Open me from your Home Screen and try that again.',pic:'clock'})+'<div class="page"></div>';
+  return band({h:esc(e.t.replace(/^Gizmo: /,'')),p:esc(when(e)),pic:'clock'})+`<div class="page"><div class="stack" style="margin-top:24px">${calFile(e,'Add to Calendar','btn')}</div><p style="margin-top:20px">Your iPhone shows it to you first. Add it there, then open me from your Home Screen again.</p><p class="small">If Safari saves a file instead, tap the download arrow in Safari, then tap the file.</p></div>`};
 
 /* ---------- a card for a sitter ---------- */
 function sitterText(){

@@ -218,27 +218,42 @@ const fid=k=>'f-'+k.replace(/\W/g,'-');
 const get=k=>k.split('.').reduce((o,p)=>o==null?o:o[p],S)??'';
 const put=(k,v)=>{const a=k.split('.'),z=a.pop();let o=S;for(const p of a)o=o[p]=o[p]&&typeof o[p]==='object'?o[p]:{};if(v==='')delete o[z];else o[z]=v;save()};
 
-/* ---------- calendar: this page can't ring, her calendar can ---------- */
+/* ---------- calendar: this page can't ring, her calendar can ----------
+   An iPhone shows its "Add to Calendar" sheet only in Safari, and only for a link she taps herself. A Home Screen app can't show it,
+   and neither can Chrome. There, the button opens Safari at #add-…, with the event packed into the link. */
+const SAFARI=IOS&&!HOMEAPP&&/Version\/[\d.]+.* Safari\//.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPT\/|GSA\/|DuckDuckGo/.test(navigator.userAgent);
+const IOSV=+((/ OS (\d+)_/.exec(navigator.userAgent)||/Version\/(\d+)/.exec(navigator.userAgent)||[])[1]||99);
 const stamp=(d,t)=>d.replace(/-/g,'')+(t?'T'+t.replace(':','')+'00':'');
 const fold=s=>{const e=new TextEncoder();let o='',n=0;for(const c of s){const k=e.encode(c).length;if(n+k>73){o+='\r\n ';n=1}o+=c;n+=k}return o};
-const ie=s=>s.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1');
-/* e: {t:title, n:notes, d:day, at:'HH:MM', len:minutes, rule:'FREQ=…', warn:minutes before} */
+const ie=s=>s.replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1');
+/* e: {t:title, n:notes, w:where, d:day, at:'HH:MM', len:minutes, rule:'FREQ=…', warn:minutes before} */
+const ends=e=>{const a=day(e.d),[h,m]=e.at.split(':').map(Number);a.setHours(h,m+(e.len||10));return stamp(iso(a),pad(a.getHours())+':'+pad(a.getMinutes()))};
 function ics(list){
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gizmo//Dog care//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
-  list.forEach((e,i)=>{L.push('BEGIN:VEVENT',`UID:${stamp(e.d,e.at)}-${i}-${Math.random().toString(36).slice(2)}@gizmo`,'DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+stamp(e.d,e.at),`DURATION:PT${e.len||10}M`);
+  list.forEach((e,i)=>{L.push('BEGIN:VEVENT',`UID:${stamp(e.d,e.at)}-${i}-${Math.random().toString(36).slice(2)}@gizmo`,'DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+stamp(e.d,e.at),'DTEND:'+ends(e));
     if(e.rule)L.push('RRULE:'+e.rule);L.push('SUMMARY:'+ie(e.t));if(e.n)L.push('DESCRIPTION:'+ie(e.n));if(e.w)L.push('LOCATION:'+ie(e.w));
-    L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ie(e.t),`TRIGGER:-PT${e.warn||0}M`,'END:VALARM','END:VEVENT')});
+    L.push('SEQUENCE:0','STATUS:CONFIRMED','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ie(e.t),`TRIGGER:-PT${e.warn||0}M`,'END:VALARM','END:VEVENT')});
   L.push('END:VCALENDAR');return L.map(fold).join('\r\n')+'\r\n';
 }
-const gcal=e=>{const a=day(e.d),[h,m]=e.at.split(':').map(Number);a.setHours(h,m+(e.len||10));const q=new URLSearchParams({action:'TEMPLATE',text:e.t,dates:stamp(e.d,e.at)+'/'+stamp(iso(a),pad(a.getHours())+':'+pad(a.getMinutes())),ctz:'America/New_York'});if(e.n)q.set('details',e.n);if(e.w)q.set('location',e.w);if(e.rule)q.set('recur','RRULE:'+e.rule);return 'https://calendar.google.com/calendar/render?'+q};
+const gcal=e=>{const q=new URLSearchParams({action:'TEMPLATE',text:e.t,dates:stamp(e.d,e.at)+'/'+ends(e),ctz:'America/New_York'});if(e.n)q.set('details',e.n);if(e.w)q.set('location',e.w);if(e.rule)q.set('recur','RRULE:'+e.rule);return 'https://calendar.google.com/calendar/render?'+q};
 const rule=n=>n===1?'FREQ=DAILY':MONTHS[n]?(MONTHS[n]%12?`FREQ=MONTHLY;INTERVAL=${MONTHS[n]}`:`FREQ=YEARLY;INTERVAL=${MONTHS[n]/12}`):n%7===0?`FREQ=WEEKLY;INTERVAL=${n/7}`:`FREQ=DAILY;INTERVAL=${n}`;
+const when=e=>{const [,f,n]=/^FREQ=(\w+?)LY(?:;INTERVAL=(\d+))?$/.exec(e.rule||'')||[], w={DAI:'day',WEEK:'week',MONTH:'month',YEAR:'year'}[f], d=say(e.d,{weekday:'long',month:'long',day:'numeric'})+' at '+clock(e.at);return w?`Every ${n>1?n+' '+w+'s':w}, starting ${d}`:d};
+/* the event, inside a link */
+const pack=e=>btoa(unescape(encodeURIComponent(JSON.stringify(e)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function unpack(x){
+  try{const e=JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g,'+').replace(/_/g,'/'))))), s=(v,n)=>typeof v==='string'?v.slice(0,n):'', m=(v,a,b)=>Number.isInteger(v)?Math.min(b,Math.max(a,v)):0;
+    const o={t:s(e.t,120),n:s(e.n,600),w:s(e.w,200),d:s(e.d,10),at:s(e.at,5),len:m(e.len,5,600),warn:m(e.warn,0,1440),rule:/^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;INTERVAL=\d{1,3})?$/.test(e.rule)?e.rule:''};
+    return o.t&&okDay(o.d)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(o.at)?o:null}catch{return null}
+}
+const FILES=[];
+const calFile=(e,t,c)=>{const u=URL.createObjectURL(new Blob([ics([e])],{type:'text/calendar;charset=utf-8'}));FILES.push(u);if(FILES.length>80)URL.revokeObjectURL(FILES.shift());return `<a class="${c}" href="${u}" download="gizmo.ics" target="_self" rel="noopener">${t}</a>`};
 let CAL={};
-const calBtns=(id,e)=>{CAL[id]=e;const a=`<button type="button" class="btn soft" data-a="ics" data-v="${id}">${IOS?'iPhone Calendar':'Phone calendar'}</button>`, g=`<a class="btn soft" target="_blank" rel="noopener" href="${esc(gcal(e))}">Google Calendar</a>`;return `<div class="two">${IOS?a+g:g+a}</div>`};
-async function addToCalendar(e){
+const calBtns=(id,e)=>{CAL[id]=e;const n=IOS?'iPhone Calendar':'Phone calendar', a=LIVE&&(SAFARI||!IOS)?calFile(e,n,'btn soft'):`<button type="button" class="btn soft" data-a="ics" data-v="${id}">${n}</button>`, g=`<a class="btn soft" target="_blank" rel="noopener" href="${esc(gcal(e))}">Google Calendar</a>`;return `<div class="two">${IOS?a+g:g+a}</div>`};
+function addToCalendar(e){
   if(!LIVE){toast('This works once Gizmo is on your Home Screen. Google Calendar works here.');return}
-  const text=ics([e]), f=new File([text],'gizmo.ics',{type:'text/calendar'});
-  if(HOMEAPP&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch{}return}
-  const u=URL.createObjectURL(f), a=document.createElement('a');a.href=u;if(!IOS)a.download='gizmo.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);
+  if(IOSV<17){toast('This iPhone can’t do that from here. Use Google Calendar.');return}
+  location.href='x-safari-'+location.origin+location.pathname+'#add-'+pack(e);
+  setTimeout(()=>{if(!document.hidden)toast('If Safari didn’t open, use Google Calendar.')},2500);
 }
 async function give(text,title){
   if(navigator.share&&LIVE){try{await navigator.share({title,text});return}catch(e){if(e&&e.name==='AbortError')return}}
