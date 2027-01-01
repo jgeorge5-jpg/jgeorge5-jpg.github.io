@@ -414,7 +414,7 @@ async function startTube(id) {
 }
 function onTube(st) {
   const d = tubeDeck; if (act !== d) { if (st === 1) d.p.pauseVideo(); return; }      // it started while another player is the one in use
-  if (st === 1) { d.heard = true; tubeFails = 0; want = null; waiting = false; playing = true; cut = null; clearTimeout(nudgeT); nudge(''); setVol(); mark(); clearInterval(tubeT); tubeT = setInterval(tubeTick, 500); }
+  if (st === 1) { d.heard = true; tubeFails = 0; if (tubeNo.length) { for (const i of tubeNo) (S.yt ??= {})[i] = ''; tubeNo = []; save(); setTimeout(quiet); } want = null; waiting = false; playing = true; cut = null; clearTimeout(nudgeT); nudge(''); setVol(); mark(); clearInterval(tubeT); tubeT = setInterval(tubeTick, 500); }
   else if (st === 2) { if (!want) { playing = false; ctl(); live(); } }
   else if (st === 0) { clearInterval(tubeT); if (!want && cut !== now) { cut = now; step(1, true); } }
 }
@@ -425,11 +425,13 @@ function tubeTick() {
   if (playing && counted !== now && t > Math.min(20, len / 2)) { counted = now; const p = S.plays[now] || {n:0}; S.plays[now] = {n:p.n + 1, at:Date.now()}; save(); }
 }
 /* YouTube says a video will not play: it is gone (100), or its owner keeps it off other sites (101, 150). It gives the same
-   answer for every video when it distrusts the connection, so no match is dropped: Surge moves on, and stops after three in a row. */
-let tubeFails = 0;
+   answer for every video when it distrusts the connection. So a refused video waits in tubeNo: if the next video plays, the
+   refusal was about that video and its match is dropped; after three refusals in a row Surge stops and drops nothing. */
+let tubeFails = 0, tubeNo = [];
 function onTubeError(c) {
-  if (act !== tubeDeck || !want) return; const s = song(want.id); want = null; waiting = false; playing = false; clearTimeout(nudgeT); ctl(); live();
-  if (++tubeFails > 2 || Q.ids.length < 2) return toast(tubeFails > 2 ? 'YouTube is not playing videos on this connection right now. Try again later.' : `${s ? s.t : 'That song'}: YouTube will not play this video here.`);
+  if (act !== tubeDeck || !want) return; const id = want.id, s = song(id); want = null; waiting = false; playing = false; clearTimeout(nudgeT); ctl(); live();
+  if (c === 100 || c === 101 || c === 150) tubeNo.push(id);
+  if (++tubeFails > 2 || Q.ids.length < 2) { if (tubeFails > 2) tubeNo = []; return toast(tubeFails > 2 ? 'YouTube is not playing videos on this connection right now. Try again later.' : `${s ? s.t : 'That song'}: YouTube will not play this video here.`); }
   toast(`${s ? s.t : 'That song'}: YouTube will not play this video here. Skipping it.`); setTimeout(() => step(1), 1200);
 }
 
@@ -932,9 +934,9 @@ const linkForm = () => `<form data-f="bring"><label for="link">SoundCloud link</
 
 function spPage(id) {
   const ids = idsOf(id), full = ids.filter(here).length, tubed = ids.filter(i => !whole(i) && tube(i)).length, l = spList(id), to = id === 'sp:liked' ? 'collection/tracks' : l && 'playlist/' + l.id;
-  const via = tubed ? ` ${tubed === full ? (full === 1 ? 'It plays' : 'They play') : num(tubed) + (tubed === 1 ? ' plays' : ' play')} through YouTube's player.` : '';
-  const about = id === 'sp:full' ? `${many(ids.length, 'song')} from your Spotify that play here in full, without Spotify.${via}` : id === 'sp:rest' ? `${many(ids.length, 'song')} that ${ids.length === 1 ? 'is' : 'are'} not matched yet. Tap one to find it on YouTube or SoundCloud.`
-    : `${many(ids.length, 'song')}${l && !l.own ? ' by ' + l.by : ''}. ${full === ids.length ? 'All of them play here.' : full ? `${num(full)} ${full === 1 ? 'plays' : 'play'} here in full. Tap any other one to find it.` : 'None are matched yet. Tap one to find it.'}${via}${id === 'sp:liked' && P.gone ? ` ${num(P.gone)} more are no longer on Spotify.` : ''}`;
+  const via = tubed ? `, ${tubed === full ? '' : num(tubed) + ' of them '}through YouTube's player` : '';
+  const about = id === 'sp:full' ? `${many(ids.length, 'song')} from your Spotify that play here in full, without Spotify${via}.` : id === 'sp:rest' ? `${many(ids.length, 'song')} that ${ids.length === 1 ? 'is' : 'are'} not matched yet. Tap one to find it on YouTube or SoundCloud.`
+    : `${many(ids.length, 'song')}${l && !l.own ? ' by ' + l.by : ''}. ${full === ids.length ? `All of them play here${via}.` : full ? `${num(full)} ${full === 1 ? 'plays' : 'play'} here in full${via}. Tap any other one to find it.` : 'None are matched yet. Tap one to find it.'}${id === 'sp:liked' && P.gone ? ` ${num(P.gone)} more are no longer on Spotify.` : ''}`;
   const acts = [full && id !== 'sp:rest' && `<button class="b red" data-a="playall">${ic('play', 0)}Play</button><button class="b" data-a="shufall">${ic('shuffle')}Shuffle</button>`, to && `<a class="b" href="https://open.spotify.com/${to}" target="_blank" rel="noopener">Open in Spotify</a>`].filter(Boolean).join('');
   return `<div class="head">${sign(id)}<h1>${esc(nameOf(id))}</h1><p>${esc(about)}</p>${acts ? `<div class="acts">${acts}</div>` : ''}</div>${list(ids)}`;
 }
